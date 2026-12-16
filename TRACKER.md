@@ -16,11 +16,11 @@ copy-paste commit command.
 | M1 — RAG engine migration | ✅ complete | `services/rag-engine/`; 53 engine tests pass; real Ollama smoke verified |
 | M2 — Retrieval improvements | ✅ complete | 54 engine tests pass; `evaluation/reports/2026-12-16T10-23-33Z-dm-eval-1.md` |
 | M3 — Express backend | ✅ complete | 33 API tests pass; real boot + auth flow on :4011; `docs/api/rest-api.md` |
-| M4 — Upload processing | 🚧 next | |
-| M5 — React frontend | ⬜ | |
-| M6 — Security and testing | ⬜ | |
-| M7 — Docker and deployment | ⬜ | |
-| M8 — Portfolio preparation | ⬜ | |
+| M4 — Upload processing | ✅ complete | 48 API tests pass; real Redis + worker + engine upload smoke, 11 steps |
+| M5 — React frontend | ✅ complete | 33 web tests pass; build clean; real browser journey on :5173/:4000/:8001 verified (9 steps) |
+| M6 — Security and testing | ✅ complete | 66 API tests / 64 engine tests pass; live two-user isolation smoke passed (17 steps) |
+| M7 — Docker and deployment | ✅ complete | Compose stack healthy; `smoke-api.mjs` via nginx 11 steps; restart persistence verified; `docs/deployment-guide.md` |
+| M8 — Portfolio preparation | ✅ complete | Final README (29 sections); diagrams, API docs, reports, screenshots, demo workflow, limitations, privacy, CV description |
 
 ---
 
@@ -168,18 +168,52 @@ git commit -m "feat: add Express API with sessions, ownership and document manag
 
 ## M4 — Upload processing
 
-- [ ] Multipart PDF upload, magic-byte validation, size limit, SHA-256 dedupe
-- [ ] Local storage + R2 adapter
-- [ ] Redis + RQ worker, job lifecycle
-- [ ] Internal RAG process/delete calls
-- [ ] Status endpoint + cleanup/retry-safe deletion
+- [x] Multipart PDF upload, magic-byte validation, size limit, SHA-256 dedupe
+- [x] Local storage + R2 adapter (R2 implemented, not exercised against a live bucket)
+- [x] Redis + BullMQ worker, job lifecycle
+- [x] Internal RAG process/delete calls
+- [x] Status endpoint + cleanup/retry-safe deletion
 
 **Acceptance**: real PDF uploads, is processed, becomes searchable; deletion removes retrieval rows.
+
+**Evidence**
+
+```
+cd apps/api
+npm run typecheck          → clean
+npm test                   → 48 passed (7 files) in 24.90s
+
+real stack: Express :4012 + BullMQ worker + Redis 7 + FastAPI :8001 + Ollama qwen3.5:4b
+  node scripts/smoke-api.mjs documind-smoke.pdf
+  - health ok, rag=true
+  - registered smoke-…@example.com
+  - uploaded 6b22699239a0ded49a0084c6 (902 bytes)
+  - status: pending → processing → ready
+  - ready: 1 pages, 1 chunks
+  - answer: "The 24-hour rainfall depth of 540 mm at Tistung was recorded in July 1970 [1]."
+  - citation: p.1 exact quote, verified
+  - downloaded 902 bytes
+  - deleted and no longer listed
+  SMOKE PASSED (11 steps)
+
+engine after delete: GET /internal/documents/status → 404; file removed from storage
+```
+
+R2 is implemented against the S3 API but has no live-bucket evidence; recorded in ADR 0008.
 
 **Commit**
 
 ```bash
-git add apps/api/ services/rag-engine/ infrastructure/
+git add .env.example apps/api/package.json apps/api/package-lock.json \
+  apps/api/src/config.ts apps/api/src/routes/documents.ts \
+  apps/api/src/services/documentService.ts apps/api/src/services/storage.ts \
+  apps/api/src/jobs apps/api/src/queue apps/api/src/services/pdfUpload.ts apps/api/src/worker.ts \
+  apps/api/scripts/smoke-api.mjs apps/api/tests/helpers.ts apps/api/tests/processor.test.ts \
+  apps/api/tests/upload.test.ts \
+  apps/api/vitest.config.ts \
+  docs/architecture/decisions/0007-background-processing.md \
+  docs/architecture/decisions/0008-document-storage.md
+
 git commit -m "feat: add background document processing and cleanup"
 ```
 
@@ -187,19 +221,49 @@ git commit -m "feat: add background document processing and cleanup"
 
 ## M5 — React frontend
 
-- [ ] Vite + React + TS + Tailwind + shadcn-style UI
-- [ ] Auth pages, dashboard, document library, upload
-- [ ] Chat with streaming, conversations
-- [ ] PDF.js citation viewer
-- [ ] Settings, admin
-- [ ] Responsive + loading/empty/error states
+- [x] Vite + React + TS + Tailwind + shadcn-style UI
+- [x] Auth pages, dashboard, document library, upload
+- [x] Chat with streaming, conversations
+- [x] PDF.js citation viewer
+- [x] Settings, admin
+- [x] Responsive + loading/empty/error states
 
 **Acceptance**: full user journey works against the real API.
+
+**Evidence**
+
+```
+cd apps/web
+npm run typecheck          → clean
+npm test                   → 33 passed (6 files) in 6.90s
+npm run build              → dist built in 1.14s (pdf.js worker emitted as asset)
+
+cd apps/api
+npm run typecheck          → clean
+npm test                   → 51 passed (8 files), incl. 3 new account-deletion tests
+
+real stack: Vite :5173 + Express :4000 + BullMQ worker + Redis + FastAPI :8001 + Ollama qwen3.5:4b
+browser journey (Chrome), 9/9 steps passed:
+  1 landing renders
+  2 register → dashboard
+  3 upload 2-page PDF → Pending → Processing → Ready (2 pages, 2 chunks)
+  4 chat question → streamed answer with "Citations verified" + citation page 2
+  5 citation opens PDF.js viewer on Page 2 with quote callout and rendered canvas
+  6 navigation away and back reloads persisted conversation
+  7 delete document with inline confirm → empty state
+  8 settings profile/usage render; /admin shows admin-required message
+  9 sign out → login → dashboard
+```
+
+Screenshots captured from the running app: `docs/screenshots/`.
 
 **Commit**
 
 ```bash
-git add apps/web/
+git add apps/web apps/api/src/app.ts apps/api/src/routes/account.ts \
+  apps/api/src/routes/usage.ts apps/api/src/services/accountService.ts \
+  apps/api/src/schemas/index.ts apps/api/tests/account.test.ts \
+  docs/api/rest-api.md docs/screenshots
 git commit -m "feat: add React document intelligence workspace"
 ```
 
@@ -207,37 +271,117 @@ git commit -m "feat: add React document intelligence workspace"
 
 ## M6 — Security and testing
 
-- [ ] Multi-user isolation tests (API + engine)
-- [ ] Prompt-injection tests
-- [ ] Upload validation tests
-- [ ] E2E smoke tests
-- [ ] Fix findings
+- [x] Multi-user isolation tests (API + engine)
+- [x] Prompt-injection tests
+- [x] Upload validation tests
+- [x] E2E smoke tests
+- [x] Fix findings
 
 **Acceptance**: 10 mandatory isolation checks pass.
+
+**Evidence**
+
+```
+cd apps/api
+npm run typecheck          → clean
+npm test                   → 66 passed (9 files) in 33.28s
+  tests/isolation.test.ts  → 11 tests: the 10 mandatory checks at the API boundary
+                             + foreign document attach rejection
+  tests/upload.test.ts     → 13 tests (4 new: traversal name, .PDF case, long name,
+                             missing file field)
+
+engine
+.venv\Scripts\python.exe -m pytest services/rag-engine/tests -q
+  → 64 passed in 10.69s (tests/test_security.py adds 10 tests: prompt ordering,
+    injected claim cannot verify, forged citation across users, no-reader refusal,
+    same-name PDFs per user, foreign injected document not prompted, workspace
+    document filter, per-user cache, cross-user deletion, identifier traversal)
+
+real stack: Express :4000 + BullMQ worker + Redis + FastAPI :8001 + Ollama qwen3.5:4b
+  node scripts/smoke-isolation.mjs  → ISOLATION SMOKE PASSED (17 steps)
+    1 A searches PDF A (streamed, verified)      6 A cannot read/post to B's conversation
+    2 B searches PDF B (verified)                 7 A cannot delete B's document/PDF
+    3 A cannot retrieve PDF B                     8 same question, no shared cache
+    4 B cannot retrieve PDF A                     9 deleted document disappears
+    5 A gets 404 for B's PDF endpoint            10 stored citations belong to owner
+  node scripts/smoke-api.mjs <2-page.pdf>  → SMOKE PASSED (10 steps)
+```
+
+**Findings fixed**
+
+- Chat history order was non-deterministic when the user and assistant messages shared
+  a millisecond timestamp (`sort({ createdAt: -1 })` only); both chat history and
+  `listMessages` now break ties by `_id`, so the user turn always precedes the answer.
 
 **Commit**
 
 ```bash
-git add apps/ services/ evaluation/
+git add apps/api/tests/isolation.test.ts apps/api/scripts/smoke-isolation.mjs \
+  apps/api/src/services/chatService.ts apps/api/src/services/conversationService.ts \
+  services/rag-engine/tests/test_security.py
 git commit -m "test: add multi-tenant isolation and security regression tests"
 ```
+
+The four new upload validation tests in `apps/api/tests/upload.test.ts` are listed in
+the M4 commit block, so they land with that commit.
 
 ---
 
 ## M7 — Deployment
 
-- [ ] Dockerfiles for web, api, rag, worker
-- [ ] compose.yaml with Mongo/Redis/Qdrant/Ollama
-- [ ] Health checks, volumes, env templates
-- [ ] CI workflow
-- [ ] Deployment guide
+- [x] Dockerfiles for web, api, rag, worker
+- [x] compose.yaml with Mongo/Redis/Qdrant/Ollama
+- [x] Health checks, volumes, env templates
+- [x] CI workflow
+- [x] Deployment guide
+- [x] Production preparation: managed-service env template, HTTPS and backup guidance
 
 **Acceptance**: local compose stack validated; no secrets committed.
+
+**Evidence**
+
+```
+docker compose --env-file infrastructure/compose.env.example config -q
+→ exit 0, 9 services
+
+docker compose ... build web api worker rag
+→ all four images built locally
+
+full stack (WEB_PORT=8081, API_HOST_PORT=4100, rest default):
+mongo, redis, qdrant, rag, api, web, ollama → healthy
+ollama-init → pulled qwen3.5:4b, exited 0
+
+SMOKE_API_URL=http://localhost:8081 node apps/api/scripts/smoke-api.mjs documind-smoke.pdf
+- health ok, rag=true
+- uploaded 902 bytes → pending → processing → ready (1 page, 1 chunk)
+- answer verified, citation p.1 exact quote
+- downloaded 902 bytes, deleted and no longer listed
+SMOKE PASSED (11 steps)
+
+persistence: docker compose restart mongo redis qdrant rag api worker web
+→ MongoDB counts unchanged (2 users, 1 doc, 2 conversations, 2 messages)
+→ uploaded PDF still in pdf_storage; health qdrant_mode=server; old user login 200
+
+docker compose down -v  → all containers, volumes and network removed
+```
+
+**Finding fixed**
+
+- The first upload through the compose stack returned 500 with
+  `EACCES: permission denied, mkdir '/storage/...'`: the API/worker images ran as `node`
+  (uid 1000) but had no `/storage` directory, so Docker created the `pdf_storage` volume
+  root-owned. `api.Dockerfile` and `worker.Dockerfile` now create and chown `/storage`
+  to `node`, and `rag.Dockerfile` creates `/storage` owned by uid 1000 (mode 755) so it
+  cannot lock the API out if it initialises the volume first. Re-verified from a fresh
+  `down -v` / `up` cycle.
+
+**Not verified here**: GPU Ollama, TLS/HTTPS or any public cloud deployment, R2 against a
+live bucket, and a live paid LLM provider. Recorded in `docs/deployment-guide.md`.
 
 **Commit**
 
 ```bash
-git add infrastructure/ .github/ .env.example docs/deployment-guide.md
+git add compose.yaml .dockerignore infrastructure/ .github/ docs/deployment-guide.md
 git commit -m "chore: add Docker, compose and CI configuration"
 ```
 
@@ -245,16 +389,47 @@ git commit -m "chore: add Docker, compose and CI configuration"
 
 ## M8 — Portfolio preparation
 
-- [ ] Final README
-- [ ] Architecture diagrams
-- [ ] Evaluation reports
-- [ ] Screenshots (only if app is actually running)
-- [ ] Limitations + CV description
+- [x] Final README
+- [x] Architecture diagrams
+- [x] API documentation
+- [x] Evaluation reports
+- [x] Screenshots (only if app is actually running)
+- [x] Limitations + CV description
+- [x] Development, testing, deployment, privacy docs and demo workflow
+
+**Acceptance**: a developer can clone and run the project by following the README; the
+architecture is explainable from the diagrams/ADRs; evaluation results are reproducible;
+working demonstration and honest deployment status are documented.
+
+**Evidence**
+
+- `README.md` covers all 29 required sections (overview, problem, features, screenshots,
+  architecture diagram, stack, architecture explanation, folder structure, installation,
+  env setup, MongoDB, Redis, Qdrant, Ollama, Python, Node.js, Docker, running, tests, API
+  docs, RAG pipeline, hybrid retrieval, citation verification, isolation, evaluation
+  methodology, deployment, security, known limitations, future improvements).
+- `docs/architecture/diagrams.md` — 6 Mermaid diagrams (context, Compose deployment,
+  ingestion sequence, answer/verification sequence, tenant data model, answer states);
+  `target-architecture.md` corrected to match the implemented BullMQ worker and routes.
+- `docs/api/rest-api.md` — endpoints, payloads, SSE events, error envelope, rate limits.
+- `evaluation/reports/2026-12-16T10-23-33Z-dm-eval-1.{json,md}` and `latest.md` with
+  `evaluation/README.md` methodology and honest reading.
+- `docs/screenshots/` — 6 captures from the running app (landing, dashboard, ready
+  documents, verified chat answer, PDF viewer, deleted state).
+- `docs/demo-workflow.md` — 10–15 minute live demo script, fallback track and Q&A.
+- `docs/limitations.md` — detailed limitations and ordered future improvements.
+- `docs/privacy.md` — data stored, deletion verification, retention, non-goals.
+- `docs/cv-description.md` — one-liner, summary, resume bullets, skills, interview
+  talking points, honest scope note.
+- `docs/development-guide.md`, `docs/testing-guide.md`, `docs/deployment-guide.md`.
+- `.env.example` — complete annotated local environment template (no secrets).
+- Final verification after M7/M8 changes: `docker compose --env-file
+  infrastructure/compose.env.example config -q` exit 0; no `.env` present in the repo.
 
 **Commit**
 
 ```bash
-git add README.md docs/ evaluation/
+git add README.md TRACKER.md docs/ evaluation/
 git commit -m "docs: finalize README, architecture and evaluation reports"
 ```
 
@@ -264,7 +439,12 @@ git commit -m "docs: finalize README, architecture and evaluation reports"
 
 | Item | Needed for | Status |
 |---|---|---|
-| Redis | background worker | not running locally yet; Docker available |
-| Qdrant | production vector store | not running locally yet; embedded mode supported |
-| Cloudflare R2 credentials | production storage | not provided; local adapter used |
-| Hosted LLM API key | production generation | not provided; Ollama used locally |
+| Redis | background worker | Redis 7 exercised locally (M4 smoke) and as a compose service in M7 |
+| Qdrant | production vector store | embedded local mode tested; server mode exercised in the M7 compose stack (`qdrant_mode: server`) |
+| Cloudflare R2 credentials | production storage | not provided; local adapter used; R2 adapter implemented but no live-bucket evidence |
+| Hosted LLM API key | production generation | not provided; Ollama used locally and in compose; OpenAI-compatible provider unit-tested with mocks only |
+
+> **Uncommitted milestones M4–M8.** Run the commit blocks in order (M4 → M5 → M6 → M7 →
+> M8) so each milestone keeps one commit; M4 is written to exclude files that belong to
+> later milestones. `TRACKER.md` and `docs/implementation-progress.md` are included in
+> the M8 commit block.

@@ -1,5 +1,12 @@
 # Target architecture
 
+> This document captures the planned architecture from M0. Where the implementation
+differed (the background worker is a Node BullMQ worker sharing the API build, not a Python
+RQ worker; list endpoints live under `/api/conversations/:id/messages`), the diagrams in
+`docs/architecture/diagrams.md` and the code are authoritative. Storage: local disk/volume
+is the exercised path; the API has an R2 adapter but the engine reads PDFs from a local
+`STORAGE_ROOT`.
+
 ## System context
 
 ```
@@ -15,10 +22,11 @@
 └──────┬─────────────────────┬──────────────────────┬───────────────────┘
        │ Mongo               │ Redis (jobs)          │ internal HTTP + service token
 ┌──────▼───────┐     ┌───────▼────────┐     ┌───────▼───────────────────┐
-│ MongoDB      │     │ RQ worker      │     │ services/rag-engine       │
-│ app data     │     │ (Python)       │     │ FastAPI                   │
-└──────────────┘     └───────┬────────┘     │  ingestion · retrieval    │
-                             │              │  generation · verification│
+│ MongoDB      │     │ BullMQ worker  │     │ services/rag-engine       │
+│ app data     │     │ (Node, apps/api│     │ FastAPI                   │
+└──────────────┘     │  dist/worker)  │     │  ingestion · retrieval    │
+                     └───────┬────────┘     │  generation · verification│
+                             │              │                           │
                              └─────────────►│                           │
                                             └───┬───────────┬───────────┘
                                                 │           │
@@ -78,8 +86,8 @@ POST /api/documents (Express)
   → validate magic bytes, size, sha256, quota
   → store PDF (local or R2)
   → create Document(status=pending) + ProcessingJob
-  → enqueue Redis job
-RQ worker
+  → enqueue Redis job (BullMQ)
+Node BullMQ worker (apps/api/dist/worker.js)
   → POST /internal/documents/process (service token)
   → engine: parse pages → chunk → embed → upsert Qdrant → write workspace files
   → update job/document status (ready / failed with error)
@@ -92,7 +100,7 @@ workspace files and invalidates the workspace answer cache.
 ## Answer flow
 
 ```
-POST /api/chat
+POST /api/conversations/:id/messages[/stream]
   → auth + ownership of conversation and selected documents
   → POST /internal/chat {user_id, question, history, document_ids}
   → engine: workspace → cache → retrieve → gate → prompt → LLM (stream)
@@ -120,3 +128,7 @@ POST /api/chat
 - `0004-session-auth.md`
 - `0005-verification-independent-of-llm.md`
 - `0006-vector-store-fallback.md`
+- `0007-background-processing.md`
+- `0008-document-storage.md`
+
+Current diagrams (Mermaid) live in `docs/architecture/diagrams.md`.
