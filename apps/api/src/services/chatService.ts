@@ -22,7 +22,8 @@ export async function prepareChat(
   const conversation = await getConversation(owner, conversationId);
 
   const recent = await Message.find({ conversation: conversation._id, owner })
-    .sort({ createdAt: -1 })
+    // ObjectId breaks a millisecond tie so the user turn always precedes the answer.
+    .sort({ createdAt: -1, _id: -1 })
     .limit(12)
     .lean();
   const history: rag.ChatHistoryItem[] = recent

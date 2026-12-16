@@ -52,5 +52,7 @@ export async function deleteConversation(owner: string, conversationId: string):
 
 export async function listMessages(owner: string, conversationId: string) {
   await getConversation(owner, conversationId);
-  return Message.find({ conversation: conversationId, owner }).sort({ createdAt: 1 }).lean();
+  return Message.find({ conversation: conversationId, owner })
+    .sort({ createdAt: 1, _id: 1 })
+    .lean();
 }
