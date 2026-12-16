@@ -1,0 +1,24 @@
+# Runtime dependencies for the DocuMind RAG engine.
+# These are the versions the service is exercised with; `pyproject.toml` holds the
+# compatible ranges. This file intentionally contains no hashes: CI installs from it and
+# reports what it resolved.
+fastapi==0.116.1
+uvicorn[standard]==0.35.0
+pydantic==2.11.7
+pydantic-settings==2.10.1
+httpx==0.28.1
+pymupdf==1.26.3
+pymupdf4llm==0.0.27
+pdfplumber==0.11.7
+numpy==2.3.2
+qdrant-client==1.15.1
+sentence-transformers==5.1.0
+rapidocr-onnxruntime==1.4.4
+redis==6.2.0
+rq==2.5.0
+python-multipart==0.0.20
+structlog==25.4.0
+
+# Development and test
+pytest==8.4.1
+pytest-cov==6.2.1

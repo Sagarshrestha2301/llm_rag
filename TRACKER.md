@@ -12,9 +12,9 @@ copy-paste commit command.
 
 | Milestone | State | Evidence |
 |---|---|---|
-| M0 — Source audit | ✅ complete | `docs/architecture/existing-rag-audit.md`; 17 existing tests pass |
-| M1 — RAG engine migration | 🚧 in progress | `services/rag-engine/` |
-| M2 — Retrieval improvements (Qdrant + hybrid) | ⬜ | |
+| M0 — Source audit | ✅ complete | `docs/architecture/existing-rag-audit.md`; 17 existing tests passed |
+| M1 — RAG engine migration | ✅ complete | `services/rag-engine/`; 53 engine tests pass; real Ollama smoke verified |
+| M2 — Retrieval improvements | 🚧 in progress | Qdrant store, providers and hybrid retrieval are in place; evaluation pending |
 | M3 — Express backend | ⬜ | |
 | M4 — Upload processing | ⬜ | |
 | M5 — React frontend | ⬜ | |
@@ -49,23 +49,35 @@ git commit -m "docs: audit existing RAG project and define target architecture"
 
 ## M1 — RAG engine migration
 
-- [ ] Create `services/rag-engine/` package
-- [ ] Migrate parsing (`ingest/*`) with imports rewritten
-- [ ] Migrate chunking (`chunk/*`) with imports rewritten
-- [ ] Migrate prompt/router/gate/condense/think
-- [ ] Migrate quote verifier, decoupled from global corpus
-- [ ] Port the applicable node/unit tests to pytest
-- [ ] Implement tenant `Workspace` abstraction
-- [ ] Implement per-workspace page store, chunk store, answer cache
-- [ ] FastAPI internal API with service auth
-- [ ] Health/ready endpoints
+- [x] Create `services/rag-engine/` package
+- [x] Migrate parsing (`app/parsing/*`) with imports rewritten
+- [x] Migrate chunking (`app/chunking/*`) with imports rewritten
+- [x] Migrate prompt/router/gate/condense/think
+- [x] Migrate quote verifier, decoupled from global corpus
+- [x] Port the applicable node/unit tests to pytest
+- [x] Implement tenant `Workspace` abstraction
+- [x] Implement per-workspace page store, chunk store, answer cache
+- [x] FastAPI internal API with service auth
+- [x] Health/ready endpoints
+- [x] Remove superseded root copies of the RAG modules
 
 **Acceptance**: engine starts; two workspaces cannot see each other's text; migrated tests pass.
+
+**Evidence**
+
+```
+.venv\Scripts\python.exe -m pytest services/rag-engine/tests -q
+53 passed, 1 warning in 5.54s
+
+uvicorn app.main:app --port 8011  →  GET /internal/health → ok: true
+scripts/smoke_end_to_end.py (real Ollama qwen3.5:4b)
+  status=verified, attempts=1, citation page=1 quote verified=True
+```
 
 **Commit**
 
 ```bash
-git add services/rag-engine/ .gitignore
+git add -A
 git commit -m "refactor: migrate RAG engine into a tenant-aware Python service"
 ```
 

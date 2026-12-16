@@ -2,6 +2,7 @@
 /data/
 /models/
 /index/
+/storage/
 *.sqlite
 *.lance/
 
@@ -9,6 +10,23 @@
 .venv/
 __pycache__/
 *.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+services/rag-engine/data/
+services/rag-engine/.pytest_cache/
+
+# Node
+node_modules/
+dist/
+apps/*/dist/
+*.tsbuildinfo
+
+# Local secrets and environment
+.env
+.env.*
+!.env.example
+!.env.test
 
 # Tool marker folder
 .freebuff/
@@ -17,3 +35,4 @@ __pycache__/
 /logs/
 /backups/
 /artifacts/
+*.log
