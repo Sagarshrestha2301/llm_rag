@@ -1,25 +1,215 @@
 @import "tailwindcss";
 
+/*
+ * RAGar design tokens.
+ *
+ * Direction: a hydrographer's chart table at night.
+ * Ink-dark water and cool chart paper carry the interface; sonar teal is the single
+ * accent; brass is reserved for page markers, the evidence signature.
+ * Full notes and contrast checks live in apps/web/DESIGN.md.
+ */
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Bricolage Grotesque Variable", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Ink: neutrals tinted toward the brand's teal hue */
+  --color-ink-950: #06191e;
+  --color-ink-900: #0a2228;
+  --color-ink-800: #16343b;
+  --color-ink-700: #2c4b52;
+  --color-ink-600: #3d585e;
+  --color-ink-500: #567075;
+  --color-ink-400: #7a9396;
+  --color-ink-300: #a9bcbe;
+  --color-ink-200: #d3dfde;
+  --color-ink-100: #e4eceb;
+  --color-ink-50: #f2f6f5;
+
+  /* Paper: the light card that sits on abyss fields (sample answers, refusal specimen) */
+  --color-paper: #fbfdfc;
+
+  /* Tide: the one accent */
+  --color-tide-900: #053a41;
+  --color-tide-800: #08494f;
+  --color-tide-700: #0b6068;
+  --color-tide-600: #0b6f77;
+  --color-tide-500: #12909a;
+  --color-tide-400: #3db7c0;
+  --color-tide-300: #7adbe0;
+  --color-tide-200: #b5ebee;
+  --color-tide-100: #d9f3f4;
+  --color-tide-50: #ecf8f8;
+
+  /* Mist: text roles on abyss fields */
+  --color-mist-50: #e8f3f1;
+  --color-mist-100: #c4d8d7;
+  --color-mist-200: #9fbabb;
+  --color-mist-300: #88a5a7;
+
+  /* Abyss: deep-water fields for the landing, auth panel and footer */
+  --color-abyss-950: #041a20;
+  --color-abyss-900: #06232b;
+  --color-abyss-800: #0b3039;
+  --color-abyss-700: #12414c;
+  --color-abyss-600: #1b5561;
+  --color-abyss-500: #2a6b77;
+
+  /* Brass: evidence marks only (page ticks, cited passages, the mark's dot) */
+  --color-brass-50: #fbf6e9;
+  --color-brass-100: #f6ecd2;
+  --color-brass-300: #eccf94;
+  --color-brass-400: #e2bd74;
+  --color-brass-500: #c79a3f;
+  --color-brass-600: #9a7427;
+
+  /* Status ramps */
+  --color-success-700: #175943;
+  --color-success-600: #1f7a55;
+  --color-success-100: #e3f2ea;
+  --color-success-50: #f0f8f4;
+
+  --color-warn-700: #6b4a10;
+  --color-warn-600: #7a5614;
+  --color-warn-100: #f8eed9;
+  --color-warn-50: #fdf8ee;
+
+  --color-danger-700: #8e2a24;
+  --color-danger-600: #a8322b;
+  --color-danger-500: #c24138;
+  --color-danger-100: #fbeae8;
+  --color-danger-50: #fdf3f2;
+
+
+  --shadow-float:
+    0 0 0 1px oklch(0.2 0.02 200 / 0.06), 0 8px 24px -8px oklch(0.2 0.02 200 / 0.18);
+  --shadow-sheet: -24px 0 48px -24px oklch(0.15 0.02 200 / 0.35);
+
+  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-html,
-body,
-#root {
-  height: 100%;
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-ink-50);
+    color: var(--color-ink-900);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: var(--color-tide-200);
+    color: var(--color-ink-950);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-tide-600);
+    outline-offset: 2px;
+  }
+
+  [data-surface="dark"] :focus-visible {
+    outline-color: var(--color-tide-300);
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  [data-surface="dark"] ::selection {
+    background-color: var(--color-tide-500);
+    color: var(--color-abyss-950);
+  }
 }
 
-body {
-  margin: 0;
-}
-
-:focus-visible {
-  outline: 2px solid var(--color-indigo-500);
-  outline-offset: 2px;
-}
-
-.dm-scroll {
+.ragar-scroll {
   scrollbar-width: thin;
-  scrollbar-color: var(--color-slate-300) transparent;
+  scrollbar-color: var(--color-ink-300) transparent;
+}
+
+[data-surface="dark"] .ragar-scroll {
+  scrollbar-color: var(--color-abyss-600) transparent;
+}
+
+@keyframes ragar-scrim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ragar-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ragar-panel-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.sheet-scrim {
+  animation: ragar-scrim-in 150ms var(--ease-out-quint);
+}
+
+.sheet-panel {
+  animation: ragar-panel-in 220ms var(--ease-out-quint);
+}
+
+.sheet-panel-right {
+  animation-name: ragar-panel-in-right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .sheet-scrim,
+  .sheet-panel {
+    animation: none;
+  }
 }

@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle2, FileUp, RefreshCw, UploadCloud, XCircle } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button } from "../../components/ui/button";
+import { Alert } from "../../components/ui/card";
 import { errorMessage } from "../../lib/api";
 import { uploadDocument } from "../../lib/upload";
 import { formatBytes } from "../../lib/utils";
@@ -92,17 +93,15 @@ export function UploadPanel({ onUploaded }: { onUploaded?: () => void }) {
             handleFiles(event.dataTransfer.files);
           }
         }}
-        className={`flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors ${
-          dragging ? "border-indigo-500 bg-indigo-50" : "border-slate-300 bg-slate-50/60"
+        className={`flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-6 py-9 text-center transition-[background-color,border-color] duration-150 ${
+          dragging ? "border-tide-500 bg-tide-50" : "border-ink-300 bg-ink-50/70"
         }`}
       >
-        <UploadCloud className="h-8 w-8 text-indigo-500" aria-hidden="true" />
-        <div>
-          <p className="text-sm font-semibold text-slate-800">Drag and drop PDF files here</p>
-          <p className="mt-1 text-xs text-slate-500">
-            Or choose one or more PDFs from your computer. Each file is processed in the background.
-          </p>
-        </div>
+        <UploadCloud className={`h-7 w-7 ${dragging ? "text-tide-600" : "text-ink-400"}`} aria-hidden="true" />
+        <p className="text-sm font-semibold text-ink-900">Drag and drop PDF files here</p>
+        <p className="text-[13px] text-ink-600">
+          Or choose one or more PDFs from your computer. Each file is processed in the background.
+        </p>
         <input
           ref={inputRef}
           id="document-upload-input"
@@ -118,16 +117,16 @@ export function UploadPanel({ onUploaded }: { onUploaded?: () => void }) {
           }}
         />
         <Button variant="outline" onClick={() => inputRef.current?.click()}>
-          <FileUp className="h-4 w-4" /> Choose PDFs
+          <FileUp className="h-4 w-4" aria-hidden="true" /> Choose PDFs
         </Button>
       </div>
 
       {rejected.length > 0 && (
-        <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <Alert tone="warning">
           {rejected.map((message) => (
             <p key={message}>{message}</p>
           ))}
-        </div>
+        </Alert>
       )}
 
       {items.length > 0 && (
@@ -135,17 +134,17 @@ export function UploadPanel({ onUploaded }: { onUploaded?: () => void }) {
           {items.map((item) => (
             <li
               key={item.id}
-              className="flex flex-col gap-2 rounded-lg border border-slate-200 bg-white p-3 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-2 rounded-lg border border-ink-200 bg-white px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-slate-800">{item.file.name}</p>
-                <p className="text-xs text-slate-500">{formatBytes(item.file.size)}</p>
+                <p className="truncate text-sm font-medium text-ink-900">{item.file.name}</p>
+                <p className="text-xs text-ink-500 tabular-nums">{formatBytes(item.file.size)}</p>
               </div>
               <div className="flex items-center gap-3">
                 {item.state === "uploading" && (
                   <div className="flex items-center gap-2">
                     <div
-                      className="h-2 w-32 overflow-hidden rounded-full bg-slate-200"
+                      className="h-1.5 w-32 overflow-hidden rounded-full bg-ink-100"
                       role="progressbar"
                       aria-valuemin={0}
                       aria-valuemax={100}
@@ -153,25 +152,25 @@ export function UploadPanel({ onUploaded }: { onUploaded?: () => void }) {
                       aria-label={`Uploading ${item.file.name}`}
                     >
                       <div
-                        className="h-full rounded-full bg-indigo-600 transition-all"
+                        className="h-full rounded-full bg-tide-600 transition-[width] duration-200 ease-out"
                         style={{ width: `${item.progress}%` }}
                       />
                     </div>
-                    <span className="w-10 text-right text-xs text-slate-500">{item.progress}%</span>
+                    <span className="w-10 text-right text-xs text-ink-500 tabular-nums">{item.progress}%</span>
                   </div>
                 )}
                 {item.state === "done" && (
-                  <span className="flex items-center gap-1.5 text-xs font-medium text-emerald-700">
-                    <CheckCircle2 className="h-4 w-4" /> Uploaded — processing queued
+                  <span className="flex items-center gap-1.5 text-xs font-medium text-success-700">
+                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> Uploaded. Processing queued.
                   </span>
                 )}
                 {item.state === "error" && (
                   <div className="flex items-center gap-2">
-                    <span className="flex items-center gap-1 text-xs font-medium text-rose-700">
-                      <XCircle className="h-4 w-4" /> {item.error}
+                    <span className="flex items-center gap-1 text-xs font-medium text-danger-700">
+                      <XCircle className="h-3.5 w-3.5" aria-hidden="true" /> {item.error}
                     </span>
                     <Button size="sm" variant="outline" onClick={() => void runUpload(item)}>
-                      <RefreshCw className="h-3 w-3" /> Retry
+                      <RefreshCw className="h-3 w-3" aria-hidden="true" /> Retry
                     </Button>
                   </div>
                 )}

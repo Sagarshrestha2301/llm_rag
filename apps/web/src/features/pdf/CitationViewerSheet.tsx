@@ -135,8 +135,8 @@ export function CitationViewerSheet({ open, onClose, documentId, documentName, i
       title={documentName}
       description={`Page ${pageNumber}${pageCount ? ` of ${pageCount}` : ""}`}
     >
-      <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-5 py-2">
-        <div className="flex items-center gap-1">
+      <div className="flex items-center justify-between gap-2 border-b border-ink-200 bg-ink-50 px-5 py-2.5">
+        <div className="flex items-center gap-1.5">
           <Button
             variant="outline"
             size="sm"
@@ -144,7 +144,7 @@ export function CitationViewerSheet({ open, onClose, documentId, documentName, i
             disabled={loading || pageNumber <= 1}
             aria-label="Previous page"
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             Prev
           </Button>
           <Button
@@ -155,18 +155,22 @@ export function CitationViewerSheet({ open, onClose, documentId, documentName, i
             aria-label="Next page"
           >
             Next
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </Button>
         </div>
-        <span className="text-xs text-slate-500" data-testid="pdf-page-indicator">
+        <span
+          className="font-mono text-xs text-ink-600 tabular-nums"
+          data-testid="pdf-page-indicator"
+          aria-live="polite"
+        >
           Page {pageNumber} of {pageCount || "…"}
         </span>
       </div>
 
       {quote && (
-        <div className="mx-5 mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
-          <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-emerald-700">
-            <Quote className="h-3.5 w-3.5" /> Cited passage
+        <div className="mx-5 mt-4 rounded-lg border border-brass-300 bg-brass-50 p-3.5 text-sm text-ink-900">
+          <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-ink-700">
+            <Quote className="h-3.5 w-3.5 text-brass-600" aria-hidden="true" /> Cited passage
           </div>
           <p className="leading-relaxed">{quote}</p>
         </div>
@@ -174,21 +178,24 @@ export function CitationViewerSheet({ open, onClose, documentId, documentName, i
 
       <div className="flex flex-col items-center gap-3 p-5">
         {loading && (
-          <div role="status" className="flex flex-col items-center gap-2 py-16 text-sm text-slate-500">
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
+          <div role="status" className="flex flex-col items-center gap-3 py-16 text-sm text-ink-500">
+            <div
+              className="h-5 w-5 animate-spin rounded-full border-2 border-tide-600 border-t-transparent"
+              aria-hidden="true"
+            />
             Loading PDF…
           </div>
         )}
         {error && (
           <Alert className="w-full">
             <div className="flex items-center gap-2">
-              <FileText className="h-4 w-4" /> {error}
+              <FileText className="h-4 w-4 shrink-0" aria-hidden="true" /> {error}
             </div>
           </Alert>
         )}
         <canvas
           ref={canvasRef}
-          className={loading || error ? "hidden" : "max-w-full rounded-lg border border-slate-200 shadow-sm"}
+          className={loading || error ? "hidden" : "max-w-full rounded-lg border border-ink-200"}
           aria-label={`${documentName} page ${pageNumber}`}
         />
       </div>

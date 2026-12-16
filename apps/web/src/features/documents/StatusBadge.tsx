@@ -5,28 +5,28 @@ import type { DocumentStatus } from "../../types";
 export function StatusBadge({ status }: { status: DocumentStatus | string }) {
   if (status === "ready") {
     return (
-      <Badge tone="green">
-        <CheckCircle2 className="h-3 w-3" /> Ready
+      <Badge tone="success">
+        <CheckCircle2 className="h-3 w-3" aria-hidden="true" /> Ready
       </Badge>
     );
   }
   if (status === "failed") {
     return (
-      <Badge tone="rose">
-        <AlertCircle className="h-3 w-3" /> Failed
+      <Badge tone="danger">
+        <AlertCircle className="h-3 w-3" aria-hidden="true" /> Failed
       </Badge>
     );
   }
   if (status === "processing") {
     return (
-      <Badge tone="sky">
-        <Loader2 className="h-3 w-3 animate-spin" /> Processing
+      <Badge tone="accent">
+        <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" /> Processing
       </Badge>
     );
   }
   return (
-    <Badge tone="amber">
-      <Clock className="h-3 w-3" /> Pending
+    <Badge tone="warning">
+      <Clock className="h-3 w-3" aria-hidden="true" /> Pending
     </Badge>
   );
 }

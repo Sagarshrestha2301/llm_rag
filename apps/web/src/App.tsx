@@ -1,4 +1,5 @@
 import { Link, Navigate, Route, Routes } from "react-router-dom";
+import { BrandLockup } from "./components/brand/Brand";
 import { buttonVariants } from "./components/ui/button";
 import { AppShell } from "./components/layout/AppShell";
 import { LoginPage } from "./features/auth/LoginPage";
@@ -15,7 +16,7 @@ import { LandingPage } from "./pages/LandingPage";
 function PublicOnly({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
   if (isLoading) {
-    return <div className="min-h-screen bg-slate-50" />;
+    return <div className="min-h-full bg-ink-50" aria-busy="true" />;
   }
   if (user) {
     return <Navigate to="/dashboard" replace />;
@@ -25,13 +26,38 @@ function PublicOnly({ children }: { children: React.ReactNode }) {
 
 function NotFoundPage() {
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-slate-50 px-6 text-center">
-      <p className="text-sm font-semibold text-indigo-600">404</p>
-      <h1 className="text-2xl font-semibold text-slate-900">Page not found</h1>
-      <p className="text-sm text-slate-500">The page you are looking for does not exist.</p>
-      <Link to="/" className={buttonVariants({ variant: "outline" })}>
-        Go home
-      </Link>
+    <div
+      data-surface="dark"
+      className="relative flex min-h-full flex-col items-center justify-center overflow-hidden bg-abyss-900 px-6 py-16 text-center"
+    >
+      <svg
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[60%] w-full"
+        preserveAspectRatio="none"
+        viewBox="0 0 700 420"
+        fill="none"
+      >
+        <g stroke="var(--color-abyss-700)" strokeWidth="1">
+          <path d="M-20 90 C 140 40, 280 130, 460 82 S 640 40, 740 96" />
+          <path d="M-20 170 C 150 110, 300 210, 480 162 S 650 120, 740 176" />
+          <path d="M-20 255 C 140 195, 310 300, 480 250 S 660 210, 740 262" />
+          <path d="M-20 335 C 160 275, 320 380, 500 330 S 670 290, 740 340" />
+        </g>
+      </svg>
+
+      <div className="relative flex w-full max-w-md flex-col items-center">
+        <BrandLockup to="/" surface="dark" />
+        <p className="mt-12 font-mono text-[13px] tracking-[0.08em] text-brass-400">404</p>
+        <h1 className="mt-2 text-[32px] font-semibold leading-tight tracking-[-0.02em] text-mist-50">
+          Page not found
+        </h1>
+        <p className="mt-3 text-[15px] leading-relaxed text-mist-100">
+          The page you are looking for does not exist.
+        </p>
+        <Link to="/" className={buttonVariants({ variant: "inverse", className: "mt-8" })}>
+          Go home
+        </Link>
+      </div>
     </div>
   );
 }

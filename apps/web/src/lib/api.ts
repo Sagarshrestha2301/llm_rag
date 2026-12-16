@@ -84,7 +84,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     if (error instanceof DOMException && error.name === "AbortError") {
       throw error;
     }
-    throw new ApiError(0, "network_error", "Cannot reach the DocuMind API. Is the server running?");
+    throw new ApiError(0, "network_error", "Cannot reach the RAGar API. Is the server running?");
   }
   if (!response.ok) {
     throw await readError(response);

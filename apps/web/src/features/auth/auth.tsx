@@ -1,7 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useMemo, type ReactNode } from "react";
-import { ApiError, apiRequest, setCsrfToken } from "../../lib/api";
+import { apiRequest, setCsrfToken } from "../../lib/api";
 import type { User } from "../../types";
+
+interface SessionProbe {
+  user: User | null;
+  csrfToken?: string;
+}
 
 interface SessionResponse {
   user: User;
@@ -30,15 +35,8 @@ interface AuthContextValue {
 const ME_KEY = ["auth", "me"] as const;
 
 async function fetchMe(): Promise<User | null> {
-  try {
-    const data = await apiRequest<SessionResponse>("/api/auth/me");
-    return data.user;
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 401) {
-      return null;
-    }
-    throw error;
-  }
+  const data = await apiRequest<SessionProbe>("/api/auth/session");
+  return data.user;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);

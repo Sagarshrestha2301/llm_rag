@@ -1,7 +1,8 @@
-import { Bot, Check, Copy, ShieldAlert, User } from "lucide-react";
+import { BadgeCheck, Check, Copy, ShieldAlert } from "lucide-react";
 import { useState } from "react";
-import { Badge } from "../../components/ui/card";
+import { RagarMark } from "../../components/brand/Brand";
 import { Button } from "../../components/ui/button";
+import { Badge } from "../../components/ui/card";
 import type { Message } from "../../types";
 import { CitationCard } from "./CitationCard";
 
@@ -21,43 +22,51 @@ export function MessageBubble({ message }: { message: Message }) {
 
   const citations = message.citations ?? [];
 
+  if (isUser) {
+    return (
+      <div className="flex justify-end">
+        <div className="max-w-[85%] rounded-2xl rounded-br-md bg-abyss-900 px-4 py-2.5 text-sm leading-relaxed text-ink-50">
+          <p className="whitespace-pre-wrap break-words">{message.content}</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className={`flex gap-3 ${isUser ? "flex-row-reverse" : ""}`}>
+    <div className="flex gap-3">
       <div
-        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-          isUser ? "bg-slate-900 text-white" : "bg-indigo-100 text-indigo-700"
-        }`}
+        className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-abyss-900 text-tide-300"
         aria-hidden="true"
       >
-        {isUser ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
+        <RagarMark className="h-4 w-4" />
       </div>
 
-      <div className={`min-w-0 max-w-[85%] space-y-2 ${isUser ? "items-end" : ""}`}>
-        <div
-          className={`rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
-            isUser
-              ? "rounded-tr-sm bg-slate-900 text-white"
-              : "rounded-tl-sm border border-slate-200 bg-white text-slate-800"
-          }`}
-        >
+      <div className="min-w-0 flex-1 space-y-2">
+        <div className="rounded-2xl rounded-tl-md border border-ink-200 bg-white px-4 py-3 text-[15px] leading-relaxed text-ink-900">
           <p className="whitespace-pre-wrap break-words">{message.content}</p>
         </div>
 
-        {!isUser && (
-          <div className="flex flex-wrap items-center gap-2">
-            {message.status === "verified" && <Badge tone="green">Citations verified</Badge>}
-            {message.status === "unverified" && (
-              <Badge tone="amber" className="gap-1">
-                <ShieldAlert className="h-3 w-3" /> Citation check failed
-              </Badge>
+        <div className="flex flex-wrap items-center gap-2">
+          {message.status === "verified" && (
+            <Badge tone="success" className="gap-1">
+              <BadgeCheck className="h-3 w-3" aria-hidden="true" /> Citations verified
+            </Badge>
+          )}
+          {message.status === "unverified" && (
+            <Badge tone="warning" className="gap-1">
+              <ShieldAlert className="h-3 w-3" aria-hidden="true" /> Citation check failed
+            </Badge>
+          )}
+          {message.status === "not_found" && <Badge tone="warning">Not found in your documents</Badge>}
+          <Button size="sm" variant="ghost" onClick={() => void copy()} aria-label="Copy answer">
+            {copied ? (
+              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
             )}
-            {message.status === "not_found" && <Badge tone="amber">Not found in your documents</Badge>}
-            <Button size="sm" variant="ghost" onClick={() => void copy()} aria-label="Copy answer">
-              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-              {copied ? "Copied" : "Copy"}
-            </Button>
-          </div>
-        )}
+            {copied ? "Copied" : "Copy"}
+          </Button>
+        </div>
 
         {citations.length > 0 && (
           <div className="space-y-2" aria-label="Citations">
