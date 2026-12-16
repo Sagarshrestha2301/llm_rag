@@ -14,8 +14,8 @@ copy-paste commit command.
 |---|---|---|
 | M0 — Source audit | ✅ complete | `docs/architecture/existing-rag-audit.md`; 17 existing tests passed |
 | M1 — RAG engine migration | ✅ complete | `services/rag-engine/`; 53 engine tests pass; real Ollama smoke verified |
-| M2 — Retrieval improvements | 🚧 in progress | Qdrant store, providers and hybrid retrieval are in place; evaluation pending |
-| M3 — Express backend | ⬜ | |
+| M2 — Retrieval improvements | ✅ complete | 54 engine tests pass; `evaluation/reports/2026-12-16T10-23-33Z-dm-eval-1.md` |
+| M3 — Express backend | 🚧 in progress | auth/documents/conversations/chat implemented; 27 API tests pass |
 | M4 — Upload processing | ⬜ | |
 | M5 — React frontend | ⬜ | |
 | M6 — Security and testing | ⬜ | |
@@ -85,16 +85,41 @@ git commit -m "refactor: migrate RAG engine into a tenant-aware Python service"
 
 ## M2 — Retrieval improvements
 
-- [ ] Embedding provider abstraction (sentence-transformers / Ollama / deterministic dev)
-- [ ] Qdrant vector store with tenant payload filters
-- [ ] Dense retrieval
-- [ ] Reciprocal Rank Fusion of BM25 + dense
-- [ ] Optional cross-encoder rerank
-- [ ] Document-scoped filtering
-- [ ] Evaluation dataset + runner
-- [ ] Reproducible report
+- [x] Embedding provider abstraction (sentence-transformers / Ollama / deterministic dev)
+- [x] Qdrant vector store with tenant payload filters
+- [x] Dense retrieval
+- [x] Reciprocal Rank Fusion of BM25 + dense
+- [x] Optional cross-encoder rerank
+- [x] Document-scoped filtering
+- [x] Evaluation dataset + runner
+- [x] Reproducible report
 
 **Acceptance**: BM25, dense and hybrid run; cross-tenant retrieval returns nothing; report reproduces.
+
+**Evidence**
+
+```
+.venv\Scripts\python.exe -m pytest services/rag-engine/tests -q
+54 passed, 1 warning in 5.88s
+
+.venv\Scripts\python.exe evaluation/run_eval.py
+→ evaluation/reports/2026-12-16T10-23-33Z-dm-eval-1.md (348.9 s)
+
+Retrieval (37 answerable questions, 12 documents)
+  bm25            recall 1.000  MRR 0.939  median   3.6 ms
+  dense           recall 1.000  MRR 0.912  median  25.8 ms
+  hybrid          recall 1.000  MRR 0.914  median  26.5 ms
+  hybrid+rerank   recall 1.000  MRR 0.987  median 172.3 ms
+
+Answers (40 questions, hybrid retrieval, Ollama qwen3.5:4b)
+  37 verified / 3 not_found (the 3 unanswerable)
+  citation accuracy 1.000  fact coverage 1.000  faithfulness 1.000
+  refusal accuracy 1.000   false refusal 0.000  mean latency 7981 ms
+```
+
+The answer metrics are saturated on this dataset and are a regression baseline, not a
+quality claim; `evaluation/README.md` records that, plus the q24 cross-year blending failure
+that quote verification does not catch.
 
 **Commit**
 

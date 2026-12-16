@@ -177,3 +177,93 @@ M2: finish the retrieval milestone — evaluation dataset and runner (BM25 / den
 reranked), report with real numbers, and the tenant-isolation assertions on the runner
 itself.
 
+
+## 2026-12-16 - M2 complete: tenant-filtered hybrid retrieval and a real evaluation
+
+### What was built
+
+- `app/embeddings/provider.py`: one interface, three implementations - sentence-transformers
+  (default `BAAI/bge-small-en-v1.5`, 384 dims), Ollama HTTP, and a deterministic hashing
+  provider for tests/dev. The hashing provider is explicitly non-semantic and says so.
+- `app/retrieval/vector.py`: Qdrant store with `local`, `memory` and `server` modes. Every
+  search carries a mandatory `user_id` filter and re-checks the payload after the query, so
+  a filtered-vector index cannot leak another tenant even if the index is misconfigured.
+- `app/retrieval/hybrid.py`: BM25 + dense lists fused with RRF (k=60, weights 1.0/0.7),
+  document-scoped filtering, and a `mode` switch (`hybrid` / `bm25` / `dense`) so the
+  evaluation runner can measure each list on its own.
+- `app/retrieval/rerank.py`: optional cross-encoder rerank over the fused candidate list.
+- `evaluation/dataset/corpus.json` (dm-eval-1): 12 self-authored 3-page documents, 40
+  questions (37 answerable, 3 unanswerable), gold document/page/facts/quote per question.
+  Six near-duplicate pairs make ranking, not recall, the discriminating signal.
+- `evaluation/run_eval.py`: rebuilds the PDFs, ingests them as a real workspace, runs every
+  retriever, optionally answers every question, and writes a timestamped JSON plus Markdown
+  report containing the dataset SHA-256, commit, model names and machine details.
+- `evaluation/README.md`: metric definitions, the measured table, and a frank reading of what
+  the numbers do and do not support.
+
+### Tests executed
+
+```
+.venv\Scripts\python.exe -m pytest services/rag-engine/tests -q
+54 passed, 1 warning in 5.88s
+```
+
+Added `test_retrieval_modes_are_selectable_and_unknown_modes_rejected`; the existing
+isolation tests cover vector search and hybrid retrieval across two workspaces.
+
+### Evaluation run
+
+```
+.venv\Scripts\python.exe evaluation/run_eval.py
+```
+
+348.9 s wall clock; 12 documents ingested; 40 questions answered with local Ollama
+`qwen3.5:4b`; dense embeddings and reranking from local copies of `bge-small-en-v1.5`
+and `ms-marco-MiniLM-L-6-v2`. Report: `evaluation/reports/2026-12-16T10-23-33Z-dm-eval-1.md`,
+dataset SHA-256 `4411735f...`.
+
+| Retriever | Recall@5 | MRR | Context precision@5 | Median | p95 |
+|---|---|---|---|---|---|
+| BM25 | 1.000 | 0.939 | 0.200 | 3.6 ms | 4.6 ms |
+| Dense | 1.000 | 0.912 | 0.200 | 25.8 ms | 30.4 ms |
+| Hybrid | 1.000 | 0.914 | 0.200 | 26.5 ms | 31.2 ms |
+| Hybrid + rerank | 1.000 | 0.987 | 0.200 | 172.3 ms | 314.5 ms |
+
+Answers: 37 `verified`, 3 `not_found` (exactly the unanswerable questions); citation
+accuracy 1.000, fact coverage 1.000, faithfulness 1.000, refusal accuracy 1.000, mean
+latency 7981 ms.
+
+### What the numbers actually say
+
+- Recall@5 is saturated on a 12-document corpus; it is a smoke check, not a result.
+- BM25 is strong because the questions reuse document wording. Dense retrieval does not
+  beat it on MRR, and RRF lands between the two. The reranker is the only clear ranking
+  win, at about 6x retrieval latency.
+- Answer metrics are all 1.0 because the dataset is easy for a 4B model with a strict
+  verifier and one retry. They are a regression baseline, not a claim of general quality.
+- The q24 answer blends the 1970 and 2008 flood relief efforts. Every quote verifies, so
+  citation accuracy does not move - proof that exact-quote verification checks provenance,
+  not correct composition. Recorded in `evaluation/README.md` rather than hidden.
+
+### Findings fixed during the milestone
+
+1. `HybridRetriever.search` gained an explicit `mode` parameter; an unknown mode raises
+   instead of silently fusing.
+2. The evaluation runner first wrote PDFs into a directory the engine correctly rejected
+   as outside its storage root. It now builds them under `STORAGE_ROOT` like any caller.
+3. Offline model loading: the runner prefers `models/` on disk and falls back to the HF id,
+   with `HF_HUB_OFFLINE=1`, so a run does not depend on the network.
+
+### Known limitations at this point
+
+- The evaluation is small, synthetic and single-labeller; no confidence intervals.
+- Cross-encoder reranking adds ~150 ms per query here and needs a real latency budget in
+  production.
+- Qdrant local mode ignores payload indexes (harmless warning); production uses server mode.
+- Redis and Qdrant servers are still not running locally; only embedded/in-memory modes
+  were exercised.
+
+### Next action
+
+M3: Express 5 + TypeScript API - sessions, CSRF, ownership-checked document/conversation
+routes, usage/admin endpoints, and API documentation.

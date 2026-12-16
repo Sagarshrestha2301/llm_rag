@@ -63,23 +63,34 @@ class HybridRetriever:
 
     def search(self, workspace: Workspace, query: str, *, top_k: int = 5,
                candidates: int = 40, bm25_weight: float = 1.0,
-               dense_weight: float = 0.7, use_dense: bool = True) -> RetrievalResult:
+               dense_weight: float = 0.7, use_dense: bool = True,
+               mode: str = "hybrid") -> RetrievalResult:
+        """Retrieve from one workspace.
+
+        `mode` exists for the evaluation runner: `bm25` and `dense` measure each list on
+        its own, `hybrid` fuses them. It is not exposed through the HTTP API, so a caller
+        cannot silently downgrade the product's retrieval.
+        """
+        if mode not in ("hybrid", "bm25", "dense"):
+            raise ValueError(f"unknown retrieval mode {mode!r}")
+        run_bm25 = mode in ("hybrid", "bm25")
+        run_dense = use_dense and mode in ("hybrid", "dense")
         started = time.perf_counter()
         result = RetrievalResult()
+        result.stats["mode"] = mode
         index = self._chunk_index(workspace)
 
         # --- lexical list -------------------------------------------------
         lex_started = time.perf_counter()
-        lexical = index.search(query, limit=candidates)
+        lexical = index.search(query, limit=candidates) if run_bm25 else []
         result.timings_ms["bm25"] = round((time.perf_counter() - lex_started) * 1000, 2)
         result.stats["bm25_candidates"] = len(lexical)
 
-        by_id: dict[str, dict] = {chunk["chunk_id"]: chunk for _score, chunk in lexical}
         bm25_scores = {chunk["chunk_id"]: score for score, chunk in lexical}
 
         # --- dense list ---------------------------------------------------
         dense: list[dict] = []
-        if use_dense:
+        if run_dense:
             dense_started = time.perf_counter()
             try:
                 vector = self.embedder.embed_query(query)

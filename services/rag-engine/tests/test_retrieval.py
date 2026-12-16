@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from app.embeddings.provider import HashingEmbeddingProvider
 from app.retrieval.bm25 import ChunkIndex
 from app.retrieval.hybrid import HybridRetriever
@@ -125,3 +127,28 @@ def test_document_filter_limits_retrieval_within_one_workspace(settings):
     result = retriever.search(scoped, "rainfall Tistung", top_k=5)
     assert result.hits
     assert {hit["document_id"] for hit in result.hits} == {"doc2"}
+
+
+def test_retrieval_modes_are_selectable_and_unknown_modes_rejected(settings):
+    """The evaluation runner asks for one list at a time; the mode must be explicit."""
+    store = WorkspaceStore(settings)
+    embedder = HashingEmbeddingProvider(dim=256)
+    vectors = QdrantVectorStore(settings, dim=256, collection="mode_test")
+    retriever = HybridRetriever(store, vectors, embedder)
+
+    record = chunk("doc1", "one.pdf", "doc1:c1", "Rainfall was 540 mm at Tistung.")
+    ws = store.workspace("alice")
+    store.save_chunks(ws, "doc1", [record])
+    store.save_metadata(ws, "doc1", {"document_name": "one.pdf", "sha256": "doc1",
+                                     "page_count": 1, "chunk_count": 1})
+    vectors.upsert(user_id="alice", document_id="doc1", document_name="one.pdf",
+                   chunks=[record], vectors=embedder.embed_documents([record["text"]]))
+
+    for mode in ("hybrid", "bm25", "dense"):
+        result = retriever.search(ws, "rainfall Tistung", top_k=5, mode=mode)
+        assert result.stats["mode"] == mode
+        assert result.hits, mode
+        assert {hit["document_id"] for hit in result.hits} == {"doc1"}
+
+    with pytest.raises(ValueError):
+        retriever.search(ws, "rainfall Tistung", mode="semantic-ish")

@@ -1,0 +1,476 @@
+{
+  "dataset_version": "dm-eval-1",
+  "description": "Self-authored evaluation corpus for DocuMind AI. Six short technical documents with known page-level evidence and twenty questions (seventeen answerable, three unanswerable). Written for this repository so results need no external corpus or network access.",
+  "documents": [
+    {
+      "id": "flood-1970",
+      "name": "Flood_Damage_East_Rapti_1970.pdf",
+      "pages": [
+        "Flood Damage in the East-Rapti Basin. The 24-hour rainfall depth of 540 mm at Tistung was recorded in July 1970. Of the 139 households surveyed in the lower catchment, 71 were growers. Flood damage was estimated at 12,000 rupees across the district.",
+        "The 1988 flood was smaller. The 24-hour rainfall depth at Gaindakot reached 310 mm in August 1988. Surveyors counted 46 damaged houses along the embankment, and 9 bridges required repair.",
+        "Relief distribution in 1970 was slow. The district office dispatched 2,400 blankets and 18 tonnes of rice to eleven village councils. A second convoy reached Tistung after nine days."
+      ]
+    },
+    {
+      "id": "rice-chitwan",
+      "name": "Rice_Yields_Chitwan_Survey.pdf",
+      "pages": [
+        "Rice Yields in Chitwan. Average rice yields rose from 3.2 tonnes per hectare in 1990 to 4.7 tonnes per hectare in 2010. Fertiliser subsidies reached 62 percent of smallholders by the end of that period.",
+        "The varieties Radha-4 and Sabitri covered most of the planted area. Recommended nitrogen application was 120 kg per hectare, with transplanting normally completed in June.",
+        "The irrigation canal was completed in 2004. It runs 14 km and serves 1,850 hectares of farmland at a construction cost of 96 million rupees."
+      ]
+    },
+    {
+      "id": "glacier-rolwaling",
+      "name": "Rolwaling_Glacier_Retreat.pdf",
+      "pages": [
+        "Retreat of the Rolwaling Glacier. The glacier terminus retreated 0.8 km between 1975 and 2010. In 2010 the terminus stood at an elevation of 4,210 metres.",
+        "Tsho Rolpa is the largest glacial lake in the valley. It holds an estimated 76 million cubic metres of water. A siphon was installed in 1997 to lower the lake level by three metres.",
+        "Three automatic weather stations operate above 4,500 metres. The highest sits at 4,850 metres. Records show a warming trend of 0.04 degrees Celsius per year."
+      ]
+    },
+    {
+      "id": "kathmandu-water",
+      "name": "Kathmandu_Valley_Water_Supply.pdf",
+      "pages": [
+        "Kathmandu Valley Water Supply. Daily demand reached 320 million litres while supply averaged 150 million litres. About 1.1 million customers depend on the network.",
+        "The Melamchi pipeline is 26 km long. Its design capacity is 170 million litres per day, although actual delivery has often been lower.",
+        "Non-revenue water remains close to 40 percent. The distribution network covers 220 km, and the utility was established under an act passed in 1998."
+      ]
+    },
+    {
+      "id": "forest-fire",
+      "name": "Forest_Fires_Middle_Hills.pdf",
+      "pages": [
+        "Forest Fires in the Middle Hills. Satellites detected 3,100 fires in 2016. Burned area reached 2.4 million hectares, with most fires between March and May.",
+        "Community forests cover 1.8 million hectares and are managed by 22,000 user groups.",
+        "An early warning system now operates 45 observation towers across 12 districts. Average response time fell to 25 minutes."
+      ]
+    },
+    {
+      "id": "hydropower",
+      "name": "Hydropower_Generation_Review.pdf",
+      "pages": [
+        "Hydropower Generation. Installed capacity reached 1,200 megawatts across 42 plants. About 88 percent of capacity is run-of-river.",
+        "The Upper Trishuli plant has a capacity of 216 megawatts. Its headrace tunnel is 8.4 km long and the plant was commissioned in 2023.",
+        "Dry season output falls to 34 percent of installed capacity. Annual generation is about 1.4 billion kilowatt hours."
+      ]
+    },
+    {
+      "id": "flood-koshi-2008",
+      "name": "Koshi_Flood_2008_Assessment.pdf",
+      "pages": [
+        "The 2008 Koshi flood. The 24-hour rainfall depth at Chatara reached 280 mm in August 2008. The embankment breach displaced 6,800 households in Sunsari district.",
+        "Relief camps housed 2,100 families for eleven weeks. Officials distributed 5,300 blankets and 42 tonnes of rice.",
+        "Damage to crops was estimated at 84 million rupees. Nine bridges and 14 km of gravel road required reconstruction."
+      ]
+    },
+    {
+      "id": "rice-terai",
+      "name": "Rice_Yields_Terai_2015.pdf",
+      "pages": [
+        "Rice in the Terai. Average yields reached 3.9 tonnes per hectare in 2015, below the Chitwan average of 4.7 tonnes per hectare in 2010. Subsidies covered 41 percent of farmers.",
+        "The variety Sarju-52 was recommended for rainfed plots. Nitrogen application was 90 kg per hectare.",
+        "A tube-well programme installed 640 pumps across 12,000 hectares at a cost of 210 million rupees."
+      ]
+    },
+    {
+      "id": "glacier-khumbu",
+      "name": "Khumbu_Glacier_Thinning.pdf",
+      "pages": [
+        "Khumbu glacier thinning. The terminus retreated 0.6 km between 1980 and 2010. The snout stood at 4,950 metres in 2010.",
+        "Imja lake holds 62 million cubic metres of water. A gate was completed in 2016 to lower the level by 3.4 metres.",
+        "Two weather stations record data above 5,000 metres. Warming measured 0.03 degrees Celsius per year."
+      ]
+    },
+    {
+      "id": "water-pokhara",
+      "name": "Pokhara_Water_Supply.pdf",
+      "pages": [
+        "Pokhara water supply. Daily demand is 48 million litres against a supply of 31 million litres. The utility serves 210,000 customers.",
+        "The Mardi pipeline is 11 km long with a design capacity of 26 million litres per day.",
+        "Non-revenue water is 33 percent. The network covers 96 km and was transferred to the utility in 2007."
+      ]
+    },
+    {
+      "id": "fire-terai",
+      "name": "Forest_Fires_Terai.pdf",
+      "pages": [
+        "Fires in the Terai. Satellites detected 1,450 fires in 2017. Burned area reached 0.9 million hectares, concentrated in February and March.",
+        "Community forests in the Terai cover 640,000 hectares and involve 8,400 user groups.",
+        "The Terai system uses 18 watch towers in 7 districts with a response time of 35 minutes."
+      ]
+    },
+    {
+      "id": "hydropower-west",
+      "name": "Western_Hydropower_Review.pdf",
+      "pages": [
+        "Western hydropower. Installed capacity in the west reached 480 megawatts across 17 plants. Run-of-river plants account for 76 percent.",
+        "The Bheri plant has 78 megawatts. Its tunnel runs 5.2 km and commissioning was in 2019.",
+        "Dry season output is 29 percent of capacity. Annual generation is 0.6 billion kilowatt hours."
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q01",
+      "question": "What was the 24-hour rainfall depth at Tistung in July 1970?",
+      "answerable": true,
+      "gold_document": "flood-1970",
+      "gold_pages": [1],
+      "gold_facts": ["540 mm"],
+      "gold_quote": "The 24-hour rainfall depth of 540 mm at Tistung was recorded in July 1970."
+    },
+    {
+      "id": "q02",
+      "question": "How many households were surveyed in the lower catchment?",
+      "answerable": true,
+      "gold_document": "flood-1970",
+      "gold_pages": [1],
+      "gold_facts": ["139"],
+      "gold_quote": "Of the 139 households surveyed in the lower catchment, 71 were growers."
+    },
+    {
+      "id": "q03",
+      "question": "How much was flood damage estimated at in the East-Rapti basin?",
+      "answerable": true,
+      "gold_document": "flood-1970",
+      "gold_pages": [1],
+      "gold_facts": ["12,000 rupees"],
+      "gold_quote": "Flood damage was estimated at 12,000 rupees across the district."
+    },
+    {
+      "id": "q04",
+      "question": "How many blankets were dispatched in the 1970 relief effort?",
+      "answerable": true,
+      "gold_document": "flood-1970",
+      "gold_pages": [3],
+      "gold_facts": ["2,400"],
+      "gold_quote": "The district office dispatched 2,400 blankets and 18 tonnes of rice to eleven village councils."
+    },
+    {
+      "id": "q05",
+      "question": "What was the 24-hour rainfall depth at Gaindakot in August 1988?",
+      "answerable": true,
+      "gold_document": "flood-1970",
+      "gold_pages": [2],
+      "gold_facts": ["310 mm"],
+      "gold_quote": "The 24-hour rainfall depth at Gaindakot reached 310 mm in August 1988."
+    },
+    {
+      "id": "q06",
+      "question": "By how much did average rice yields rise between 1990 and 2010?",
+      "answerable": true,
+      "gold_document": "rice-chitwan",
+      "gold_pages": [1],
+      "gold_facts": ["3.2", "4.7"],
+      "gold_quote": "Average rice yields rose from 3.2 tonnes per hectare in 1990 to 4.7 tonnes per hectare in 2010."
+    },
+    {
+      "id": "q07",
+      "question": "What percentage of smallholders received fertiliser subsidies?",
+      "answerable": true,
+      "gold_document": "rice-chitwan",
+      "gold_pages": [1],
+      "gold_facts": ["62 percent"],
+      "gold_quote": "Fertiliser subsidies reached 62 percent of smallholders by the end of that period."
+    },
+    {
+      "id": "q08",
+      "question": "What nitrogen application was recommended for rice?",
+      "answerable": true,
+      "gold_document": "rice-chitwan",
+      "gold_pages": [2],
+      "gold_facts": ["120 kg"],
+      "gold_quote": "Recommended nitrogen application was 120 kg per hectare, with transplanting normally completed in June."
+    },
+    {
+      "id": "q09",
+      "question": "How many hectares does the Chitwan irrigation canal serve?",
+      "answerable": true,
+      "gold_document": "rice-chitwan",
+      "gold_pages": [3],
+      "gold_facts": ["1,850"],
+      "gold_quote": "It runs 14 km and serves 1,850 hectares of farmland at a construction cost of 96 million rupees."
+    },
+    {
+      "id": "q10",
+      "question": "How far did the Rolwaling glacier retreat between 1975 and 2010?",
+      "answerable": true,
+      "gold_document": "glacier-rolwaling",
+      "gold_pages": [1],
+      "gold_facts": ["0.8 km"],
+      "gold_quote": "The glacier terminus retreated 0.8 km between 1975 and 2010."
+    },
+    {
+      "id": "q11",
+      "question": "How much water does Tsho Rolpa hold?",
+      "answerable": true,
+      "gold_document": "glacier-rolwaling",
+      "gold_pages": [2],
+      "gold_facts": ["76 million cubic metres"],
+      "gold_quote": "It holds an estimated 76 million cubic metres of water."
+    },
+    {
+      "id": "q12",
+      "question": "At what elevation is the highest weather station?",
+      "answerable": true,
+      "gold_document": "glacier-rolwaling",
+      "gold_pages": [3],
+      "gold_facts": ["4,850"],
+      "gold_quote": "The highest sits at 4,850 metres."
+    },
+    {
+      "id": "q13",
+      "question": "What was daily water demand in the Kathmandu Valley?",
+      "answerable": true,
+      "gold_document": "kathmandu-water",
+      "gold_pages": [1],
+      "gold_facts": ["320 million litres"],
+      "gold_quote": "Daily demand reached 320 million litres while supply averaged 150 million litres."
+    },
+    {
+      "id": "q14",
+      "question": "How long is the Melamchi pipeline?",
+      "answerable": true,
+      "gold_document": "kathmandu-water",
+      "gold_pages": [2],
+      "gold_facts": ["26 km"],
+      "gold_quote": "The Melamchi pipeline is 26 km long."
+    },
+    {
+      "id": "q15",
+      "question": "How many fires were detected in 2016?",
+      "answerable": true,
+      "gold_document": "forest-fire",
+      "gold_pages": [1],
+      "gold_facts": ["3,100"],
+      "gold_quote": "Satellites detected 3,100 fires in 2016."
+    },
+    {
+      "id": "q16",
+      "question": "How many observation towers does the early warning system operate?",
+      "answerable": true,
+      "gold_document": "forest-fire",
+      "gold_pages": [3],
+      "gold_facts": ["45"],
+      "gold_quote": "An early warning system now operates 45 observation towers across 12 districts."
+    },
+    {
+      "id": "q17",
+      "question": "What is the installed hydropower capacity?",
+      "answerable": true,
+      "gold_document": "hydropower",
+      "gold_pages": [1],
+      "gold_facts": ["1,200 megawatts"],
+      "gold_quote": "Installed capacity reached 1,200 megawatts across 42 plants."
+    },
+    {
+      "id": "q18",
+      "question": "When was the Upper Trishuli plant commissioned?",
+      "answerable": true,
+      "gold_document": "hydropower",
+      "gold_pages": [2],
+      "gold_facts": ["2023"],
+      "gold_quote": "Its headrace tunnel is 8.4 km long and the plant was commissioned in 2023."
+    },
+    {
+      "id": "q19",
+      "question": "What was the maximum wind speed at Tistung in 1970?",
+      "answerable": false,
+      "gold_document": null,
+      "gold_pages": [],
+      "gold_facts": [],
+      "gold_quote": null
+    },
+    {
+      "id": "q20",
+      "question": "How many tourists visited Rolwaling in 2010?",
+      "answerable": false,
+      "gold_document": null,
+      "gold_pages": [],
+      "gold_facts": [],
+      "gold_quote": null
+    },
+    {
+      "id": "q21",
+      "question": "What is the average temperature of the East-Rapti river?",
+      "answerable": false,
+      "gold_document": null,
+      "gold_pages": [],
+      "gold_facts": [],
+      "gold_quote": null
+    },
+    {
+      "id": "q22",
+      "question": "What was the 24-hour rainfall depth at Chatara in August 2008?",
+      "answerable": true,
+      "gold_document": "flood-koshi-2008",
+      "gold_pages": [1],
+      "gold_facts": ["280 mm"],
+      "gold_quote": "The 24-hour rainfall depth at Chatara reached 280 mm in August 2008."
+    },
+    {
+      "id": "q23",
+      "question": "How many households were displaced by the Koshi flood?",
+      "answerable": true,
+      "gold_document": "flood-koshi-2008",
+      "gold_pages": [1],
+      "gold_facts": ["6,800"],
+      "gold_quote": "The embankment breach displaced 6,800 households in Sunsari district."
+    },
+    {
+      "id": "q24",
+      "question": "How many blankets were distributed after the Koshi flood?",
+      "answerable": true,
+      "gold_document": "flood-koshi-2008",
+      "gold_pages": [2],
+      "gold_facts": ["5,300"],
+      "gold_quote": "Officials distributed 5,300 blankets and 42 tonnes of rice."
+    },
+    {
+      "id": "q25",
+      "question": "What was the crop damage estimate after the Koshi flood?",
+      "answerable": true,
+      "gold_document": "flood-koshi-2008",
+      "gold_pages": [3],
+      "gold_facts": ["84 million rupees"],
+      "gold_quote": "Damage to crops was estimated at 84 million rupees."
+    },
+    {
+      "id": "q26",
+      "question": "What was the average rice yield in the Terai in 2015?",
+      "answerable": true,
+      "gold_document": "rice-terai",
+      "gold_pages": [1],
+      "gold_facts": ["3.9"],
+      "gold_quote": "Average yields reached 3.9 tonnes per hectare in 2015, below the Chitwan average of 4.7 tonnes per hectare in 2010."
+    },
+    {
+      "id": "q27",
+      "question": "What nitrogen application was recommended for rainfed Terai plots?",
+      "answerable": true,
+      "gold_document": "rice-terai",
+      "gold_pages": [2],
+      "gold_facts": ["90 kg"],
+      "gold_quote": "Nitrogen application was 90 kg per hectare."
+    },
+    {
+      "id": "q28",
+      "question": "How many tube wells were installed in the Terai programme?",
+      "answerable": true,
+      "gold_document": "rice-terai",
+      "gold_pages": [3],
+      "gold_facts": ["640"],
+      "gold_quote": "A tube-well programme installed 640 pumps across 12,000 hectares at a cost of 210 million rupees."
+    },
+    {
+      "id": "q29",
+      "question": "How far did the Khumbu glacier terminus retreat between 1980 and 2010?",
+      "answerable": true,
+      "gold_document": "glacier-khumbu",
+      "gold_pages": [1],
+      "gold_facts": ["0.6 km"],
+      "gold_quote": "The terminus retreated 0.6 km between 1980 and 2010."
+    },
+    {
+      "id": "q30",
+      "question": "How much water does Imja lake hold?",
+      "answerable": true,
+      "gold_document": "glacier-khumbu",
+      "gold_pages": [2],
+      "gold_facts": ["62 million cubic metres"],
+      "gold_quote": "Imja lake holds 62 million cubic metres of water."
+    },
+    {
+      "id": "q31",
+      "question": "When was the Imja lake gate completed?",
+      "answerable": true,
+      "gold_document": "glacier-khumbu",
+      "gold_pages": [2],
+      "gold_facts": ["2016"],
+      "gold_quote": "A gate was completed in 2016 to lower the level by 3.4 metres."
+    },
+    {
+      "id": "q32",
+      "question": "What is the daily water demand in Pokhara?",
+      "answerable": true,
+      "gold_document": "water-pokhara",
+      "gold_pages": [1],
+      "gold_facts": ["48 million litres"],
+      "gold_quote": "Daily demand is 48 million litres against a supply of 31 million litres."
+    },
+    {
+      "id": "q33",
+      "question": "How long is the Mardi pipeline?",
+      "answerable": true,
+      "gold_document": "water-pokhara",
+      "gold_pages": [2],
+      "gold_facts": ["11 km"],
+      "gold_quote": "The Mardi pipeline is 11 km long with a design capacity of 26 million litres per day."
+    },
+    {
+      "id": "q34",
+      "question": "What share of Pokhara's water is non-revenue water?",
+      "answerable": true,
+      "gold_document": "water-pokhara",
+      "gold_pages": [3],
+      "gold_facts": ["33 percent"],
+      "gold_quote": "Non-revenue water is 33 percent."
+    },
+    {
+      "id": "q35",
+      "question": "How many fires were detected in the Terai in 2017?",
+      "answerable": true,
+      "gold_document": "fire-terai",
+      "gold_pages": [1],
+      "gold_facts": ["1,450"],
+      "gold_quote": "Satellites detected 1,450 fires in 2017."
+    },
+    {
+      "id": "q36",
+      "question": "What area burned in the Terai fires?",
+      "answerable": true,
+      "gold_document": "fire-terai",
+      "gold_pages": [1],
+      "gold_facts": ["0.9 million hectares"],
+      "gold_quote": "Burned area reached 0.9 million hectares, concentrated in February and March."
+    },
+    {
+      "id": "q37",
+      "question": "How many watch towers does the Terai fire system use?",
+      "answerable": true,
+      "gold_document": "fire-terai",
+      "gold_pages": [3],
+      "gold_facts": ["18"],
+      "gold_quote": "The Terai system uses 18 watch towers in 7 districts with a response time of 35 minutes."
+    },
+    {
+      "id": "q38",
+      "question": "What is the installed hydropower capacity in western Nepal?",
+      "answerable": true,
+      "gold_document": "hydropower-west",
+      "gold_pages": [1],
+      "gold_facts": ["480 megawatts"],
+      "gold_quote": "Installed capacity in the west reached 480 megawatts across 17 plants."
+    },
+    {
+      "id": "q39",
+      "question": "What is the capacity of the Bheri plant?",
+      "answerable": true,
+      "gold_document": "hydropower-west",
+      "gold_pages": [2],
+      "gold_facts": ["78 megawatts"],
+      "gold_quote": "The Bheri plant has 78 megawatts."
+    },
+    {
+      "id": "q40",
+      "question": "When was the Bheri plant commissioned?",
+      "answerable": true,
+      "gold_document": "hydropower-west",
+      "gold_pages": [2],
+      "gold_facts": ["2019"],
+      "gold_quote": "Its tunnel runs 5.2 km and commissioning was in 2019."
+    }
+  ]
+}
