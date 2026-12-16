@@ -27,8 +27,17 @@ const EnvSchema = z.object({
   STORAGE_DRIVER: z.enum(["local", "r2"]).default("local"),
   STORAGE_ROOT: z.string().default("./storage"),
   UPLOAD_MAX_BYTES: z.coerce.number().int().min(1024).default(26_214_400),
+  DOCUMENT_QUOTA: z.coerce.number().int().min(1).default(100),
+  STORAGE_QUOTA_BYTES: z.coerce.number().int().min(1024).default(524_288_000),
+  R2_ACCOUNT_ID: z.string().optional(),
+  R2_ACCESS_KEY_ID: z.string().optional(),
+  R2_SECRET_ACCESS_KEY: z.string().optional(),
+  R2_BUCKET: z.string().optional(),
+  R2_ENDPOINT: z.string().url().optional(),
 
   REDIS_URL: z.string().default("redis://127.0.0.1:6379/0"),
+  QUEUE_DRIVER: z.enum(["redis", "inline"]).default("inline"),
+  WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(16).default(2),
 
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(1000).default(60_000),
   RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(120),
@@ -57,6 +66,13 @@ function parseEnv(): Env {
     }
     if (parsed.data.RAG_SERVICE_TOKEN === "dev-internal-token-change-me") {
       throw new Error("RAG_SERVICE_TOKEN must be set in production");
+    }
+    if (parsed.data.STORAGE_DRIVER === "r2") {
+      for (const key of ["R2_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET"] as const) {
+        if (!parsed.data[key]) {
+          throw new Error(`${key} must be set when STORAGE_DRIVER=r2`);
+        }
+      }
     }
   }
   return parsed.data;

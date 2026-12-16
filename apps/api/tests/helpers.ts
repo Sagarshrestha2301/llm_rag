@@ -1,4 +1,6 @@
 import request from "supertest";
+import { mkdir, rm } from "node:fs/promises";
+import path from "node:path";
 import { createApp } from "../src/app.js";
 import { connectDatabase, disconnectDatabase, mongoose } from "../src/db.js";
 import { DocumentModel } from "../src/models/index.js";
@@ -13,11 +15,13 @@ export async function startDatabase(): Promise<void> {
 
 export async function clearDatabase(): Promise<void> {
   const db = mongoose.connection.db;
-  if (!db) {
-    return;
+  if (db) {
+    const collections = await db.collections();
+    await Promise.all(collections.map((collection) => collection.deleteMany({})));
   }
-  const collections = await db.collections();
-  await Promise.all(collections.map((collection) => collection.deleteMany({})));
+  const storage = path.resolve(process.env.STORAGE_ROOT!);
+  await rm(storage, { recursive: true, force: true });
+  await mkdir(storage, { recursive: true });
 }
 
 export async function stopDatabase(): Promise<void> {

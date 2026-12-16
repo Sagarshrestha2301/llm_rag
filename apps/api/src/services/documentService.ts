@@ -1,8 +1,16 @@
-import { badRequest, notFound } from "../errors.js";
+import mongoose from "mongoose";
+import { env } from "../config.js";
+import { AppError, badRequest, conflict, notFound, tooLarge } from "../errors.js";
 import { logger } from "../logger.js";
-import { Conversation, DocumentModel, type DocumentRecord } from "../models/index.js";
+import {
+  Conversation,
+  DocumentModel,
+  ProcessingJob,
+  type DocumentRecord,
+} from "../models/index.js";
+import { enqueueDocumentProcessing } from "../queue/index.js";
 import * as rag from "./ragClient.js";
-import { deletePdf } from "./storage.js";
+import { deletePdf, savePdf } from "./storage.js";
 
 export async function listDocuments(owner: string) {
   return DocumentModel.find({ owner }).sort({ createdAt: -1 }).lean();
@@ -46,7 +54,85 @@ export async function deleteDocument(owner: string, documentId: string): Promise
   }
   await deletePdf(document.storageKey);
   await DocumentModel.deleteOne({ _id: document._id, owner });
+  await ProcessingJob.deleteMany({ document: document._id, owner });
   await Conversation.updateMany({ owner }, { $pull: { documentIds: document._id } });
+}
+
+export async function assertUploadAllowed(owner: string, size: number): Promise<void> {
+  const ownerId = new mongoose.Types.ObjectId(owner);
+  const [count, totals] = await Promise.all([
+    DocumentModel.countDocuments({ owner }),
+    DocumentModel.aggregate<{ total: number }>([
+      { $match: { owner: ownerId } },
+      { $group: { _id: null, total: { $sum: "$size" } } },
+    ]),
+  ]);
+  if (count >= env.DOCUMENT_QUOTA) {
+    throw conflict(`Your account has reached the limit of ${env.DOCUMENT_QUOTA} documents`);
+  }
+  const used = totals[0]?.total ?? 0;
+  if (used + size > env.STORAGE_QUOTA_BYTES) {
+    throw tooLarge("Your storage quota is full; delete a document before uploading another");
+  }
+}
+
+export async function createUploadedDocument(
+  owner: string,
+  input: { name: string; size: number; sha256: string; buffer: Buffer },
+): Promise<{ document: DocumentRecord; jobId: string }> {
+  const duplicate = await DocumentModel.findOne({ owner, sha256: input.sha256 }).lean();
+  if (duplicate) {
+    throw conflict("You have already uploaded this PDF");
+  }
+  await assertUploadAllowed(owner, input.size);
+
+  const _id = new mongoose.Types.ObjectId();
+  const storageKey = await savePdf(owner, String(_id), input.buffer);
+
+  let jobId = "";
+  try {
+    const document = await DocumentModel.create({
+      _id,
+      owner,
+      name: input.name,
+      size: input.size,
+      sha256: input.sha256,
+      status: "pending",
+      storageKey,
+    });
+    const job = await ProcessingJob.create({
+      owner,
+      document: document._id,
+      status: "queued",
+    }).catch(async (error: unknown) => {
+      await DocumentModel.deleteOne({ _id: document._id, owner });
+      throw error;
+    });
+    jobId = String(job._id);
+    try {
+      await enqueueDocumentProcessing({ ownerId: owner, documentId: String(document._id) });
+    } catch (error) {
+      // The bytes are stored but no worker will ever see them. Roll the whole upload back
+      // so the client can retry instead of leaving a document stuck at `pending`.
+      logger.error({ err: error, documentId: String(document._id) }, "could not enqueue");
+      await DocumentModel.deleteOne({ _id: document._id, owner });
+      await ProcessingJob.deleteMany({ document: document._id, owner });
+      throw new AppError(
+        503,
+        "queue_unavailable",
+        "Document processing is temporarily unavailable; try again shortly",
+      );
+    }
+    return { document, jobId };
+  } catch (error) {
+    await deletePdf(storageKey).catch((cleanupError: unknown) => {
+      logger.warn({ err: cleanupError, storageKey }, "could not remove orphaned upload");
+    });
+    if ((error as { code?: number }).code === 11000) {
+      throw conflict("You have already uploaded this PDF");
+    }
+    throw error;
+  }
 }
 
 export interface ResolvedDocuments {
