@@ -1,0 +1,19 @@
+# Data, models and indexes are never committed
+/data/
+/models/
+/index/
+*.sqlite
+*.lance/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Tool marker folder
+.freebuff/
+
+# Local logs and backups
+/logs/
+/backups/
+/artifacts/
