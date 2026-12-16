@@ -1,4 +1,4 @@
-# Runtime dependencies for the DocuMind RAG engine.
+# Runtime dependencies for the RAGar engine.
 # These are the versions the service is exercised with; `pyproject.toml` holds the
 # compatible ranges. This file intentionally contains no hashes: CI installs from it and
 # reports what it resolved.

@@ -39,7 +39,7 @@ import pathlib
 # "s6-4" is deliberately skipped: it is the label of the rejected list rule whose run is
 # stored in eval/runs/2026-11-25-step16-list-format (D-092), so reusing it would make two
 # different prompts look like one.
-PROMPT_VERSION = "dm-1"
+PROMPT_VERSION = "ragar-1"
 
 # Written out here, quoted by the prompt, and compared against in answer.py, so the
 # refusal the model is told to produce is exactly the one the code looks for.

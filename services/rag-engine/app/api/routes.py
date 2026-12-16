@@ -29,7 +29,7 @@ router = APIRouter(prefix="/internal", tags=["internal"])
 def health(container: ServiceContainer = Depends(get_container)) -> dict:
     return {
         "ok": True,
-        "service": "documind-rag-engine",
+        "service": "ragar-rag-engine",
         "environment": container.settings.environment,
         "llm_provider": container.settings.llm_provider,
         "llm_model": container.settings.llm_model,

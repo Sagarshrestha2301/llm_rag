@@ -1,7 +1,7 @@
 """One real end-to-end run: PDF -> ingest -> retrieve -> Ollama -> verify.
 
-Not a test (it needs a live model); it is a manual smoke script whose output is recorded in
-`docs/implementation-progress.md`.
+Not a test (it needs a live model); it is a manual smoke script for checking a live
+generation and verification run end to end.
 
 Usage:
     .venv\\Scripts\\python.exe services/rag-engine/scripts/smoke_end_to_end.py
@@ -20,7 +20,7 @@ import pymupdf
 SERVICE_ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SERVICE_ROOT))
 
-root = pathlib.Path(tempfile.mkdtemp(prefix="documind-smoke-"))
+root = pathlib.Path(tempfile.mkdtemp(prefix="ragar-smoke-"))
 os.environ.setdefault("RAG_DATA_DIR", str(root / "data"))
 os.environ.setdefault("STORAGE_ROOT", str(root / "storage"))
 os.environ.setdefault("EMBEDDING_PROVIDER", "hashing")

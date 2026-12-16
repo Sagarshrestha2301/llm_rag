@@ -13,7 +13,7 @@ def test_health_is_reachable_without_a_token(settings):
     assert response.status_code == 200
     body = response.json()
     assert body["ok"] is True
-    assert body["service"] == "documind-rag-engine"
+    assert body["service"] == "ragar-rag-engine"
     assert response.headers["X-Content-Type-Options"] == "nosniff"
 
 

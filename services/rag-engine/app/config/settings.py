@@ -56,7 +56,7 @@ class Settings(BaseSettings):
     qdrant_mode: str = Field(default="local", alias="QDRANT_MODE")  # local|server|memory
     qdrant_url: str = Field(default="http://127.0.0.1:6333", alias="QDRANT_URL")
     qdrant_api_key: str = Field(default="", alias="QDRANT_API_KEY")
-    qdrant_collection: str = Field(default="documind_chunks", alias="QDRANT_COLLECTION")
+    qdrant_collection: str = Field(default="ragar_chunks", alias="QDRANT_COLLECTION")
 
     # --- embeddings ---
     embedding_provider: str = Field(default="sentence-transformers", alias="EMBEDDING_PROVIDER")
@@ -100,8 +100,8 @@ class Settings(BaseSettings):
     # --- cache ---
     cache_enabled: bool = Field(default=True, alias="RAG_CACHE_ENABLED")
 
-    parser_version: str = "documind-parser-v1"
-    chunker_version: str = "documind-chunker-v1"
+    parser_version: str = "ragar-parser-v1"
+    chunker_version: str = "ragar-chunker-v1"
 
     @field_validator("data_dir", "storage_root", mode="after")
     @classmethod

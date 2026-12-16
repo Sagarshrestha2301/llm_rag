@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "documind-rag-engine"
+name = "ragar-rag-engine"
 version = "1.0.0"
-description = "Private, tenant-aware retrieval and grounded generation service for DocuMind AI."
+description = "Private, tenant-aware retrieval and grounded generation service for RAGar."
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",

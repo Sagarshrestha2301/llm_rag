@@ -1,4 +1,4 @@
-# DocuMind RAG engine
+# RAGar engine
 
 Private FastAPI service that parses PDFs, builds tenant-scoped indexes, retrieves evidence
 with BM25 + dense search, asks an LLM, and verifies every citation in code before an answer

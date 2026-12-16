@@ -8,7 +8,7 @@ rather than preventing the process from starting.
 from __future__ import annotations
 
 import secrets
-from functools import cached_property
+import threading
 
 from fastapi import Depends, Header, HTTPException, status
 
@@ -24,45 +24,67 @@ from app.retrieval.vector import QdrantVectorStore
 from app.workspaces.store import WorkspaceStore
 
 
+class _LockedCachedProperty:
+    """Like functools.cached_property, but safe across concurrent sync routes.
+
+    FastAPI runs sync endpoints in a thread pool. Without a lock, two first requests can
+    both build a heavy dependency (e.g. the embedded Qdrant client) and the second one
+    fails on Qdrant's folder lock.
+    """
+
+    def __init__(self, func):
+        self.func = func
+        self.name = func.__name__
+
+    def __get__(self, instance, owner=None):
+        if instance is None:
+            return self
+        with instance._init_lock:
+            if self.name not in instance.__dict__:
+                instance.__dict__[self.name] = self.func(instance)
+            return instance.__dict__[self.name]
+
+
 class ServiceContainer:
     def __init__(self, settings: Settings):
         self.settings = settings
+        self._init_lock = threading.RLock()
 
-    @cached_property
+    @_LockedCachedProperty
     def store(self) -> WorkspaceStore:
         return WorkspaceStore(self.settings)
 
-    @cached_property
+    @_LockedCachedProperty
     def embedder(self) -> EmbeddingProvider:
         return build_embedding_provider(self.settings)
 
-    @cached_property
+    @_LockedCachedProperty
     def vectors(self) -> QdrantVectorStore:
         return QdrantVectorStore(self.settings, dim=self.embedder.dim)
 
-    @cached_property
+    @_LockedCachedProperty
     def retriever(self) -> HybridRetriever:
         return HybridRetriever(self.store, self.vectors, self.embedder,
                                rrf_k=self.settings.rrf_k)
 
-    @cached_property
+    @_LockedCachedProperty
     def provider(self) -> LLMProvider:
         return build_provider(self.settings)
 
-    @cached_property
+    @_LockedCachedProperty
     def cache(self) -> AnswerCache:
         return AnswerCache(self.store, enabled=self.settings.cache_enabled)
 
-    @cached_property
+    @_LockedCachedProperty
     def reranker(self) -> Reranker:
         return Reranker(self.settings)
 
-    @cached_property
+    @_LockedCachedProperty
     def answer_deps(self) -> AnswerDeps:
         return AnswerDeps(self.settings, self.store, self.retriever, self.provider,
                           self.cache, self.reranker)
 
-    @cached_property
+    @_LockedCachedProperty
     def ingestion(self) -> IngestionPipeline:
         return IngestionPipeline(self.settings, self.store, self.vectors, self.embedder)
 

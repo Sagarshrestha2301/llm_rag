@@ -15,6 +15,7 @@ vectors or fill the collection with incompatible ones.
 
 from __future__ import annotations
 
+import threading
 import uuid
 from typing import Iterable
 
@@ -46,6 +47,9 @@ class QdrantVectorStore:
         else:
             raise VectorStoreError(f"unknown QDRANT_MODE {settings.qdrant_mode!r}")
         self.mode = mode
+        # The embedded local client is not safe for concurrent callers; FastAPI runs sync
+        # routes in a thread pool, so operations are serialized for local/memory modes.
+        self._lock = threading.RLock()
         self._ensure_collection()
 
     # --- schema ---------------------------------------------------------
@@ -118,7 +122,8 @@ class QdrantVectorStore:
                 vector=vector,
                 payload=payload,
             ))
-        self.client.upsert(collection_name=self.collection, points=points, wait=True)
+        with self._lock:
+            self.client.upsert(collection_name=self.collection, points=points, wait=True)
         return len(points)
 
     # --- reads ----------------------------------------------------------
@@ -132,13 +137,14 @@ class QdrantVectorStore:
             must.append(models.FieldCondition(key="document_id",
                                             match=models.MatchAny(any=ids)))
         query_filter = models.Filter(must=must)
-        response = self.client.query_points(
-            collection_name=self.collection,
-            query=query_vector,
-            query_filter=query_filter,
-            limit=limit,
-            with_payload=True,
-        )
+        with self._lock:
+            response = self.client.query_points(
+                collection_name=self.collection,
+                query=query_vector,
+                query_filter=query_filter,
+                limit=limit,
+                with_payload=True,
+            )
         results = []
         for point in response.points:
             payload = point.payload or {}
@@ -160,36 +166,40 @@ class QdrantVectorStore:
         return results
 
     def delete_document(self, *, user_id: str, document_id: str) -> None:
-        self.client.delete(
-            collection_name=self.collection,
-            points_selector=models.FilterSelector(filter=models.Filter(must=[
-                models.FieldCondition(key="user_id", match=models.MatchValue(value=user_id)),
-                models.FieldCondition(key="document_id", match=models.MatchValue(value=document_id)),
-            ])),
-            wait=True,
-        )
+        with self._lock:
+            self.client.delete(
+                collection_name=self.collection,
+                points_selector=models.FilterSelector(filter=models.Filter(must=[
+                    models.FieldCondition(key="user_id", match=models.MatchValue(value=user_id)),
+                    models.FieldCondition(key="document_id", match=models.MatchValue(value=document_id)),
+                ])),
+                wait=True,
+            )
 
     def delete_workspace(self, *, user_id: str) -> None:
-        self.client.delete(
-            collection_name=self.collection,
-            points_selector=models.FilterSelector(filter=models.Filter(must=[
-                models.FieldCondition(key="user_id", match=models.MatchValue(value=user_id)),
-            ])),
-            wait=True,
-        )
+        with self._lock:
+            self.client.delete(
+                collection_name=self.collection,
+                points_selector=models.FilterSelector(filter=models.Filter(must=[
+                    models.FieldCondition(key="user_id", match=models.MatchValue(value=user_id)),
+                ])),
+                wait=True,
+            )
 
     def count(self, *, user_id: str, document_id: str | None = None) -> int:
         must = [models.FieldCondition(key="user_id", match=models.MatchValue(value=user_id))]
         if document_id:
             must.append(models.FieldCondition(key="document_id",
                                             match=models.MatchValue(value=document_id)))
-        result = self.client.count(collection_name=self.collection,
-                                   count_filter=models.Filter(must=must), exact=True)
+        with self._lock:
+            result = self.client.count(collection_name=self.collection,
+                                       count_filter=models.Filter(must=must), exact=True)
         return int(result.count)
 
     def health(self) -> dict:
         try:
-            collections = [item.name for item in self.client.get_collections().collections]
+            with self._lock:
+                collections = [item.name for item in self.client.get_collections().collections]
             return {"ok": self.collection in collections, "mode": self.mode,
                     "collection": self.collection, "dim": self.dim}
         except Exception as exc:  # noqa: BLE001

@@ -1,1 +1,1 @@
-"""Package marker for the DocuMind RAG engine."""
+"""Package marker for the RAGar engine."""

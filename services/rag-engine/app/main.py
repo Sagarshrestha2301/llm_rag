@@ -22,7 +22,7 @@ logging.basicConfig(level=getattr(logging, settings.log_level.upper(), logging.I
                     format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
 app = FastAPI(
-    title="DocuMind RAG Engine",
+    title="RAGar Engine",
     version="1.0.0",
     description="Private, tenant-aware retrieval and grounded generation service.",
     docs_url=None,
