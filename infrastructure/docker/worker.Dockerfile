@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 # BullMQ worker image. It uses the same compiled API build and starts the worker entrypoint.
 # Build context is the repository root:
-#   docker build -f infrastructure/docker/worker.Dockerfile -t documind-worker .
+#   docker build -f infrastructure/docker/worker.Dockerfile -t ragar-worker .
 FROM node:22-alpine AS build
 WORKDIR /app
 

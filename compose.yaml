@@ -1,4 +1,4 @@
-# DocuMind AI — full local/production-like stack.
+# RAGar — full local/production-like stack.
 #
 #   cp infrastructure/compose.env.example .env     # then replace every CHANGE_ME
 #   docker compose up -d --build
@@ -6,7 +6,7 @@
 # Services: web (nginx + React), api (Express), worker (BullMQ), rag (FastAPI),
 # ollama (local LLM), ollama-init (one-shot model pull), mongo, redis, qdrant.
 # Only web and the loopback-bound API port are published to the host.
-name: documind
+name: ragar
 
 x-api-environment: &api-environment
   NODE_ENV: ${NODE_ENV:-production}
@@ -17,7 +17,7 @@ x-api-environment: &api-environment
   SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-7}
   COOKIE_SECURE: ${COOKIE_SECURE:-true}
   LOG_LEVEL: ${LOG_LEVEL:-info}
-  MONGODB_URI: mongodb://${MONGO_ROOT_USERNAME:-documind}:${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD in .env}@mongo:27017/${MONGO_DATABASE:-documind}?authSource=admin
+  MONGODB_URI: mongodb://${MONGO_ROOT_USERNAME:-ragar}:${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD in .env}@mongo:27017/${MONGO_DATABASE:-ragar}?authSource=admin
   RAG_SERVICE_URL: http://rag:8001
   RAG_SERVICE_TOKEN: ${RAG_SERVICE_TOKEN:?set RAG_SERVICE_TOKEN in .env}
   RAG_TIMEOUT_MS: ${RAG_TIMEOUT_MS:-300000}
@@ -50,9 +50,9 @@ services:
     image: mongo:7
     restart: unless-stopped
     environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:-documind}
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:-ragar}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD in .env}
-      MONGO_INITDB_DATABASE: ${MONGO_DATABASE:-documind}
+      MONGO_INITDB_DATABASE: ${MONGO_DATABASE:-ragar}
     volumes:
       - mongo_data:/data/db
     healthcheck:
@@ -129,7 +129,7 @@ services:
     build:
       context: .
       dockerfile: infrastructure/docker/rag.Dockerfile
-    image: documind-rag:local
+    image: ragar-rag:local
     restart: unless-stopped
     environment:
       ENVIRONMENT: ${ENVIRONMENT:-production}
@@ -139,7 +139,7 @@ services:
       QDRANT_MODE: server
       QDRANT_URL: http://qdrant:6333
       QDRANT_API_KEY: ${QDRANT_API_KEY:-}
-      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-documind_chunks}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-ragar_chunks}
       EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-sentence-transformers}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-small-en-v1.5}
       EMBEDDING_MODEL_PATH: ${EMBEDDING_MODEL_PATH:-}
@@ -165,7 +165,7 @@ services:
 
   api:
     build: *api-build
-    image: documind-api:local
+    image: ragar-api:local
     restart: unless-stopped
     environment:
       <<: *api-environment
@@ -179,7 +179,7 @@ services:
     build:
       context: .
       dockerfile: infrastructure/docker/worker.Dockerfile
-    image: documind-worker:local
+    image: ragar-worker:local
     restart: unless-stopped
     environment:
       <<: *api-environment
@@ -193,7 +193,7 @@ services:
       dockerfile: infrastructure/docker/web.Dockerfile
       args:
         VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
-    image: documind-web:local
+    image: ragar-web:local
     restart: unless-stopped
     ports:
       - "${WEB_PORT:-8080}:80"

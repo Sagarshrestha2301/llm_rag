@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # Express API image. Build context is the repository root:
-#   docker build -f infrastructure/docker/api.Dockerfile -t documind-api .
+#   docker build -f infrastructure/docker/api.Dockerfile -t ragar-api .
 FROM node:22-alpine AS build
 WORKDIR /app
 

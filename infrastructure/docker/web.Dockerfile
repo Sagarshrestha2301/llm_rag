@@ -2,7 +2,7 @@
 # React frontend image: Vite build served by nginx, which also reverse-proxies /api to the
 # API container so the browser sees one origin (no CORS, first-party session cookie).
 # Build context is the repository root:
-#   docker build -f infrastructure/docker/web.Dockerfile --build-arg VITE_API_BASE_URL= -t documind-web .
+#   docker build -f infrastructure/docker/web.Dockerfile --build-arg VITE_API_BASE_URL= -t ragar-web .
 FROM node:22-alpine AS build
 WORKDIR /app
 
