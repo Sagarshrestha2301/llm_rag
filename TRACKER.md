@@ -21,7 +21,7 @@ copy-paste commit command.
 | M6 — Security and testing | ✅ complete | 66 API tests / 64 engine tests pass; live two-user isolation smoke passed (17 steps) |
 | M7 — Docker and deployment | ✅ complete | Compose stack healthy; `smoke-api.mjs` via nginx 11 steps; restart persistence verified; `docs/deployment-guide.md` |
 | M8 — Portfolio preparation | ✅ complete | Final README (29 sections); diagrams, API docs, reports, screenshots, demo workflow, limitations, privacy, CV description |
-| Deployment preparation (split frontend/backend) | ✅ complete (not pushed or deployed) | M4–M8 committed locally; `vercel.json`, `apps/web/.env.example`, `COOKIE_SAME_SITE` + tests (68 API tests), `docs/deployment-guide.md` §9.1 |
+| Deployment preparation (split frontend/backend) | ✅ complete (pushed to GitHub, not deployed) | M4–M8 committed locally; `vercel.json`, `apps/web/.env.example`, `COOKIE_SAME_SITE` + tests (68 API tests), `docs/deployment-guide.md` §9.1; pushed to `github.com/Sagarshrestha2301/llm_rag` (`main`) |
 
 ---
 
@@ -453,8 +453,8 @@ only the deploy configuration is separate.
   instructions (CORS, `PUBLIC_WEB_URL`, cookies, proxy limits, storage caveat)
 - [x] README deployment/security sections updated; test counts updated (68 API / 64 engine /
   33 web = 165)
-- [ ] Rename branch to `main`, authenticate GitHub, create remote repository and push
-  (requires user authorization/credentials)
+- [x] Renamed branch to `main`, authenticated GitHub (`gh`, account `Sagarshrestha2301`),
+  added `origin` and pushed `main`
 - [ ] Deploy frontend to Vercel and backend to a host (skipped by user request; no
   accounts, credentials or paid services used)
 
@@ -466,6 +466,8 @@ cd apps/api: npm run typecheck → clean; npm test → 68 passed (10 files) in 3
 cd apps/web: npm run typecheck → clean; npm test → 33 passed (6 files); npm run build → built
 node -e "JSON.parse(fs.readFileSync('vercel.json'))" → valid
 docker compose --env-file infrastructure/compose.env.example config -q → exit 0
+git push -u origin main → new branch main -> main; git ls-remote origin → 53310bd HEAD
+gh repo view → defaultBranchRef main, isEmpty false, visibility PUBLIC
 ```
 
 **Commit**
@@ -489,10 +491,9 @@ git commit -m "chore: prepare split frontend and backend deployment"
 | Qdrant | production vector store | embedded local mode tested; server mode exercised in the M7 compose stack (`qdrant_mode: server`) |
 | Cloudflare R2 credentials | production storage | not provided; local adapter used; R2 adapter implemented but no live-bucket evidence |
 | Hosted LLM API key | production generation | not provided; Ollama used locally and in compose; OpenAI-compatible provider unit-tested with mocks only |
-| GitHub account/remote | pushing repository, running CI on GitHub | `gh` installed but not logged in; no remote configured; branch is `master` while CI triggers on `main` (rename before pushing) |
+| GitHub account/remote | pushing repository, running CI on GitHub | pushed to `github.com/Sagarshrestha2301/llm_rag` (public, branch `main`); `gh` authenticated as `Sagarshrestha2301` |
 | Vercel / backend host credentials | split deployment | not provided; `vercel.json` and guide §9.1 prepared, nothing deployed |
 
-> **Commit state:** M4–M8 were committed locally on `master` (M4 `c03640e`, M5 `2dc8412`,
-> M6 `ce26dc7`, M7 `f3a4e85`, M8 `b297228`); the deployment-preparation commit follows them.
-> Nothing has been pushed. To publish: authenticate `gh auth login`, rename the branch with
-> `git branch -m main`, create the repository and push (requires the user's GitHub account).
+> **Commit state:** M4–M8 and the deployment-preparation commit (`53310bd`) are pushed to
+> `origin/main` at <https://github.com/Sagarshrestha2301/llm_rag>. Vercel project and
+> backend host are still pending user credentials/approval.

@@ -722,14 +722,15 @@ cd apps/api   → npm run typecheck clean; npm test → 68 passed (10 files) in 
 cd apps/web   → npm run typecheck clean; npm test → 33 passed (6 files); npm run build → built
 vercel.json   → JSON.parse valid
 docker compose --env-file infrastructure/compose.env.example config -q → exit 0
+git push -u origin main → main -> main; git ls-remote origin → 53310bd HEAD
 ```
 
 ### Honest limits
 
-- No Vercel project was created, no backend host was provisioned and nothing was pushed;
-  GitHub CLI is installed but not authenticated and no remote exists.
+- No Vercel project was created, no backend host was provisioned and nothing was deployed;
+  the repo itself is pushed to GitHub (`github.com/Sagarshrestha2301/llm_rag`, `main`).
 - `vercel.json`, the cookie option and the guide are prepared from the tested code paths;
   a real Vercel → remote API login flow has not been exercised.
-- Branch is still `master` while CI triggers on `main`; rename before pushing.
+- The branch was renamed from `master` to `main` before pushing so CI triggers match.
 
 

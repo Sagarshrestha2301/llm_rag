@@ -4,11 +4,11 @@ A multi-user, full-stack document intelligence platform: upload PDFs, ask questi
 get answers that cite the exact page and quote — with every quotation verified by code
 against the user's own document pages, not trusted from the model.
 
-**Status:** all milestones M0–M8 are complete and verified locally. The stack has not been
-deployed publicly and the repository has not been pushed yet (no cloud or GitHub
-credentials were used). The repository is prepared for GitHub and for a split frontend
-(Vercel) / backend deployment; every claim below maps to a command, test or report in this
-repository. Live milestone evidence is in
+**Status:** all milestones M0–M8 are complete and verified locally. The monorepo is pushed
+to GitHub at <https://github.com/Sagarshrestha2301/llm_rag> (branch `main`); it has not
+been deployed publicly (no cloud credentials were used). The repository is prepared for a
+split frontend (Vercel) / backend deployment; every claim below maps to a command, test or
+report in this repository. Live milestone evidence is in
 [`TRACKER.md`](TRACKER.md) and [`docs/implementation-progress.md`](docs/implementation-progress.md).
 
 ---
@@ -671,10 +671,10 @@ Reproduce:
 - **CI:** `.github/workflows/ci.yml` runs engine tests, API typecheck + tests (with a
   MongoDB service), web typecheck + tests + build, Compose config validation and web/api/
   worker image builds. It has been authored and checked locally, not executed on GitHub.
-- **No public deployment or push was performed.** No cloud or GitHub credentials were
-  available, and pushing or deploying requires authorization. The Compose stack was the
-  verified deployment target (section 17); Vercel and split-hosting instructions are
-  prepared and documented but not exercised.
+- **Pushed to GitHub, not deployed.** Source is at
+  <https://github.com/Sagarshrestha2301/llm_rag> (`main`). No public deployment was
+  performed; Vercel and split-hosting instructions are prepared and documented but not
+  exercised. The Compose stack was the verified deployment target (section 17).
 
 ## 27. Security considerations
 

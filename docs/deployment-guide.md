@@ -391,5 +391,6 @@ What has **not** been exercised here:
   Compose stack uses local storage on the `pdf_storage` volume.
 - Multi-host orchestration (Kubernetes/Swarm) or backup/restore drills.
 - Split frontend (Vercel) / backend deployment: `vercel.json` is checked in and validated as
-  JSON, the frontend builds locally, and `COOKIE_SAME_SITE` is covered by API config tests,
-  but no Vercel project or remote API host was created and nothing was pushed.
+  JSON, the frontend builds locally, and `COOKIE_SAME_SITE` is covered by API config tests.
+  The monorepo is pushed to GitHub (`Sagarshrestha2301/llm_rag`, `main`), but no Vercel
+  project or remote API host was created and no cloud deployment was performed.
