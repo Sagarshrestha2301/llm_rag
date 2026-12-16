@@ -43,10 +43,18 @@ response. A missing or stale token is `403` with `error.code = "forbidden"`; it 
 | POST | `/auth/login` | `{ email, password }` | `200 { user, csrfToken }` |
 | POST | `/auth/logout` | — | `204` |
 | GET | `/auth/me` | — | `200 { user, csrfToken }` |
+| DELETE | `/account` | `{ password }` | `204`; permanently deletes the account and all owned data |
 
 `user` is `{ id, email, name, role }`. Password rules: 10–200 characters, at least one
 letter and one digit. An unknown email and a wrong password return the same `401` message.
 Registration on an existing email returns `409`.
+
+`DELETE /account` requires the CSRF header and the caller's current password (a wrong
+password is `400 invalid_request` and changes nothing). On success it removes the caller's
+engine workspace data, stored PDFs, documents, conversations, messages, processing jobs,
+usage records, sessions and user row, then clears the session cookie. Deletion of the
+engine/index side is attempted per document and failures are logged rather than blocking
+the account deletion.
 
 ```bash
 curl -i -c cookies.txt -H 'content-type: application/json' \
@@ -77,6 +85,7 @@ One envelope for every failure:
 | 409 | `conflict` | Duplicate email, no ready documents in a conversation |
 | 413 | `payload_too_large` | Upload above `UPLOAD_MAX_BYTES` (uploads, M4) |
 | 502 | `upstream_error` | RAG engine unreachable or failed |
+| 503 | `queue_unavailable` | Upload accepted but the processing queue is down; the upload is rolled back |
 | 503 | `unavailable` | Health check cannot reach MongoDB |
 
 Ownership failures deliberately return `404`, not `403`, so an attacker cannot probe which
@@ -86,10 +95,41 @@ ids exist.
 
 | Method | Path | Notes |
 |---|---|---|
+| POST | `/documents` | multipart upload, field `file`; `202 { document, jobId, processing }` |
 | GET | `/documents` | `{ documents: [...] }`, newest first, caller only |
 | GET | `/documents/:id` | `{ document }` |
 | GET | `/documents/:id/file` | `application/pdf`, `Content-Disposition: inline`, `Cache-Control: private, no-store` |
 | DELETE | `/documents/:id` | `204`; also removes engine vectors and conversation references |
+
+### Upload
+
+```bash
+curl -b cookies.txt -H "x-csrf-token: $CSRF" \
+  -F "file=@Flood_Damage_East_Rapti_1970.pdf;type=application/pdf" \
+  http://localhost:4000/api/documents
+```
+
+Accepted when: the name ends in `.pdf` (case-insensitive), the body starts with `%PDF-`,
+the body contains `%%EOF` in its last 4 KB, the file is at most `UPLOAD_MAX_BYTES`, and the
+account is under `DOCUMENT_QUOTA` documents and `STORAGE_QUOTA_BYTES`. Validations run
+before anything is stored; the engine's parser is the final authority and marks the document
+`failed` if the structure is a lie.
+
+SHA-256 is computed over the bytes. Re-uploading the same bytes for the same user is
+`409`; the same file may exist for two different users. Names are reduced to a basename and
+control characters are stripped, so a `filename` cannot escape the storage directory.
+
+The response is `202`, not `201`: the bytes are stored and a job is queued, but no text has
+been indexed yet. If Redis is unreachable the API deletes the stored file and the document
+row and answers `503 queue_unavailable`, so a retry is safe.
+
+```json
+{
+  "document": { "_id": "…", "status": "pending", "pageCount": 0, "chunkCount": 0, "…": "…" },
+  "jobId": "…",
+  "processing": true
+}
+```
 
 Document shape:
 
@@ -110,10 +150,11 @@ Document shape:
 }
 ```
 
-`status` moves `pending → processing → ready | failed`. Processing is asynchronous, so a
-client polls `GET /documents` and stops when no document is `pending`/`processing`.
-Upload (`POST /documents`, multipart) is implemented in milestone M4; the route does not
-exist yet, so do not call it.
+`status` moves `pending → processing → ready | failed`. Processing is asynchronous: the
+API queues a BullMQ job, a separate worker calls the RAG engine and updates the row. A
+client polls `GET /documents` (or `GET /documents/:id`) and stops when no document is
+`pending`/`processing`. `failed` carries a human-readable `error`; re-uploading the same
+bytes after a failure is still blocked by dedupe, so delete the failed document first.
 
 ## Conversations
 
@@ -216,7 +257,9 @@ disconnects mid-stream still gets the turn persisted server-side.
 | GET | `/usage` | `{ usage: { requests, promptTokens, completionTokens }, recent }` for the caller |
 | GET | `/admin/stats` | Global counts and totals; `403` unless `user.role === "admin"` |
 
-`admin/stats` returns `{ stats: { users, documents, conversations, messages, usage } }`.
+`recent` entries are `{ id, kind, model, promptTokens, completionTokens, createdAt }` —
+no owner or internal fields are exposed. `admin/stats` returns
+`{ stats: { users, documents, conversations, messages, usage } }`.
 
 ## Health
 

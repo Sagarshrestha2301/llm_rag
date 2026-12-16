@@ -11,6 +11,7 @@ import { AppError, errorHandler, notFound } from "./errors.js";
 import { logger } from "./logger.js";
 import { attachSession } from "./middleware/auth.js";
 import { authRouter } from "./routes/auth.js";
+import { accountRouter } from "./routes/account.js";
 import { conversationsRouter } from "./routes/conversations.js";
 import { documentsRouter } from "./routes/documents.js";
 import { adminRouter } from "./routes/admin.js";
@@ -82,6 +83,7 @@ export function createApp() {
   });
 
   app.use("/api/auth", authLimiter, authRouter);
+  app.use("/api/account", accountRouter);
   app.use("/api/documents", documentsRouter);
   app.use("/api/conversations", conversationsRouter);
   app.use("/api/usage", usageRouter);

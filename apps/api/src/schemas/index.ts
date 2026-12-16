@@ -36,5 +36,9 @@ export const sendMessageSchema = z.object({
   question: z.string().trim().min(1, "Ask a question").max(8_000),
 });
 
+export const deleteAccountSchema = z.object({
+  password: z.string().min(1, "Enter your password").max(200),
+});
+
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;

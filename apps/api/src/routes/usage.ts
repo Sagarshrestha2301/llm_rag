@@ -31,6 +31,13 @@ usageRouter.get("/", async (request, response) => {
       promptTokens: totals?.promptTokens ?? 0,
       completionTokens: totals?.completionTokens ?? 0,
     },
-    recent,
+    recent: recent.map((record) => ({
+      id: String(record._id),
+      kind: record.kind,
+      model: record.model ?? "",
+      promptTokens: record.promptTokens ?? 0,
+      completionTokens: record.completionTokens ?? 0,
+      createdAt: record.createdAt,
+    })),
   });
 });
