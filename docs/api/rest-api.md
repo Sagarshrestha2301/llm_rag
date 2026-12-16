@@ -295,7 +295,8 @@ Limits are disabled when `NODE_ENV=test`.
 
 - Helmet defaults, `x-powered-by` disabled, JSON bodies capped at 1 MB.
 - CORS only allows origins in `CORS_ORIGINS` and sends credentials.
-- Cookies are `HttpOnly`, `SameSite=Lax`, and `Secure` in production.
+- Cookies are `HttpOnly`, `SameSite` configurable via `COOKIE_SAME_SITE` (`Lax` default,
+  `None` only with `COOKIE_SECURE=true`), and `Secure` in production.
 - PDFs are served with `X-Content-Type-Options: nosniff` and `private, no-store`.
 - Storage paths are resolved and checked against `STORAGE_ROOT`; a key that escapes the
   root is rejected before any file system call.

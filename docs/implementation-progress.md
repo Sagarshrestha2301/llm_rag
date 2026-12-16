@@ -687,4 +687,49 @@ None — milestones M0–M8 are complete locally. Remaining work is external: cr
 hosted LLM, a public deployment with TLS, optional GPU verification, and pushing to a remote
 so CI can run.
 
+---
+
+## Deployment preparation — split frontend/backend
+
+The repository stays a monorepo (`apps/web`, `apps/api`, `services/rag-engine`,
+`infrastructure/`); only the deploy configuration is separated.
+
+### What was added
+
+- `vercel.json` (repo root): Vercel installs and builds only `apps/web`
+  (`cd apps/web && npm ci`, `cd apps/web && npm run build`), publishes `apps/web/dist` and
+  rewrites `/(.*)` to `/index.html` for client-side routes.
+- `apps/web/.env.example`: documents `VITE_API_BASE_URL` for local development, a separate
+  Vercel deployment and same-origin/empty for the nginx Compose setup. The frontend already
+  read `VITE_API_BASE_URL` in `src/lib/api.ts`; no frontend source change was needed.
+- API `COOKIE_SAME_SITE=lax|none` (default `lax`) used by the session cookie. `none` is
+  rejected unless `COOKIE_SECURE=true`, because browsers drop non-secure cross-site
+  cookies. This lets a Vercel frontend authenticate against an API on another site.
+- `COOKIE_SAME_SITE` documented in `.env.example`, `infrastructure/compose.env.example`
+  and `infrastructure/prod.env.example`.
+- `docs/deployment-guide.md` section 9.1: Vercel project steps and backend settings table
+  (`VITE_API_BASE_URL`, `PUBLIC_WEB_URL`, `CORS_ORIGINS`, `COOKIE_SECURE`,
+  `COOKIE_SAME_SITE`, shared `STORAGE_ROOT`), proxy/SSE/body-size notes and a troubleshooting
+  row for cross-site login. README deployment/security sections and `docs/api/rest-api.md`
+  updated for the same.
+- `apps/api/tests/config.test.ts` (2 tests) covers the cookie-safety validation.
+- M4–M8 were committed locally on `master` in order; nothing was pushed or deployed.
+
+### Verification executed
+
+```
+cd apps/api   → npm run typecheck clean; npm test → 68 passed (10 files) in 32.69s
+cd apps/web   → npm run typecheck clean; npm test → 33 passed (6 files); npm run build → built
+vercel.json   → JSON.parse valid
+docker compose --env-file infrastructure/compose.env.example config -q → exit 0
+```
+
+### Honest limits
+
+- No Vercel project was created, no backend host was provisioned and nothing was pushed;
+  GitHub CLI is installed but not authenticated and no remote exists.
+- `vercel.json`, the cookie option and the guide are prepared from the tested code paths;
+  a real Vercel → remote API login flow has not been exercised.
+- Branch is still `master` while CI triggers on `main`; rename before pushing.
+
 

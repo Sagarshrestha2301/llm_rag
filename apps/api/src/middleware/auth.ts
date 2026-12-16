@@ -20,7 +20,7 @@ declare global {
 
 const cookieOptions: CookieOptions = {
   httpOnly: true,
-  sameSite: "lax",
+  sameSite: env.COOKIE_SAME_SITE,
   secure: env.COOKIE_SECURE,
   path: "/",
   maxAge: sessionTtlMs,

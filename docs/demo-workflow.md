@@ -94,7 +94,7 @@ Show the measured, reproducible evidence instead of asking the audience to trust
 
 ```bash
 # Automated suites
-cd apps/api && npm test                 # 66 tests, 9 files (needs MongoDB on :27017)
+cd apps/api && npm test                 # 68 tests, 10 files (needs MongoDB on :27017)
 cd apps/web && npm test                 # 33 tests, 6 files
 .venv\Scripts\python.exe -m pytest services/rag-engine/tests -q   # 64 tests, from repo root
 

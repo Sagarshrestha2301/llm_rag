@@ -19,7 +19,7 @@ citation viewer and streaming chat, an Express 5 + BullMQ API with cookie sessio
 protection and document processing, and a private FastAPI engine that handles PDF parsing
 (including OCR fallback), structure-aware chunking, BM25 + dense hybrid retrieval with
 optional cross-encoder reranking, grounded generation with retry-on-failed-verification,
-per-user workspaces and Qdrant tenant filtering. Verified with 66 API tests, 64 engine
+per-user workspaces and Qdrant tenant filtering. Verified with 68 API tests, 64 engine
 tests, 33 web tests, live two-user isolation smokes, a reproducible retrieval/answer
 evaluation, and a Docker Compose stack exercised end to end.
 
@@ -43,7 +43,7 @@ evaluation, and a Docker Compose stack exercised end to end.
   saturated and reported honestly as a regression baseline).
 - Hardened sessions and isolation: server-side sessions with HMAC-hashed tokens in
   HttpOnly cookies, CSRF rotation, Zod validation, rate limits, path-traversal guards,
-  ownership returning 404, prompt-injection framing; verified with 163 automated tests and
+  ownership returning 404, prompt-injection framing; verified with 165 automated tests and
   live two-user isolation smokes.
 - Built the frontend: auth flows, dashboard, upload with progress and status polling,
   streaming chat via SSE, conversation history, PDF.js citation viewer, settings/account
@@ -62,7 +62,7 @@ evaluation, and a Docker Compose stack exercised end to end.
 - Implemented code-based citation verification (exact quote + page + numeric checks) with
   retry and refusal semantics, so answers are only marked verified when the quote exists
   on the cited page.
-- Delivered tested, containerized stack: 163 automated tests (66 API, 64 engine, 33 web),
+- Delivered tested, containerized stack: 165 automated tests (68 API, 64 engine, 33 web),
   live isolation smokes, reproducible evaluation reports, Compose stack with health checks
   and CI.
 

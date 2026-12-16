@@ -230,7 +230,9 @@ HTTPS guidance:
 
 - Terminate TLS at the load balancer/host (managed certificate) or extend the nginx config
   with a certificate. Redirect HTTP to HTTPS.
-- Keep `COOKIE_SECURE=true`; the session cookie is `HttpOnly` and `SameSite=Lax`.
+- Keep `COOKIE_SECURE=true`; the session cookie is `HttpOnly` and `SameSite` is
+  configurable via `COOKIE_SAME_SITE` (`lax` default; `none` for cross-site split deploys,
+  which the API only accepts together with `COOKIE_SECURE=true`).
 - Serve the frontend and API on the same site (`app.example.com` → `api.example.com`) or
   allow the exact frontend origin in `CORS_ORIGINS`. Credentials are enabled, so `*` is
   not supported.
@@ -245,6 +247,62 @@ Backup guidance (managed):
   in the workspace files, and vectors reference chunk ids stored there too.
 - Keep at least one restore drill; see [Data, backups and restores](#5-data-backups-and-restores)
   for the Compose volume mapping.
+
+### 9.1 Split deployment: React frontend on Vercel + backend elsewhere
+
+The frontend is a static Vite build and can be hosted independently of the API, worker,
+RAG engine and databases. The repository keeps its monorepo layout; only the deploy jobs
+are separate.
+
+**Frontend (Vercel)**
+
+A root `vercel.json` is checked in for a zero-config import of this repository:
+
+- `installCommand`: `cd apps/web && npm ci`
+- `buildCommand`: `cd apps/web && npm run build`
+- `outputDirectory`: `apps/web/dist`
+- rewrite `/(.*)` → `/index.html` for client-side routes
+
+Steps (not executed from this repository; no Vercel account, token or CLI login was used):
+
+1. Import the GitHub repository in Vercel and keep the project **Root Directory** at the
+   repository root so `vercel.json` is picked up. If you instead set Root Directory to
+   `apps/web`, Vercel detects Vite automatically, but add the same `/(.*)` → `/index.html`
+   rewrite (`apps/web/vercel.json`) so deep links work.
+2. Add the environment variable `VITE_API_BASE_URL` set to the public HTTPS origin of the
+   API (e.g. `https://api.example.com`, no trailing slash). If it is missing, the build
+   falls back to `http://localhost:4000`. Leave it empty only when the API is served on
+   the same origin under `/api` (the nginx Compose setup).
+3. Deploy. Only `apps/web` is built; the API, worker, RAG engine and databases are not
+   part of the Vercel project. From a machine with the Vercel CLI you can instead run
+   `npx vercel --prod` from the repository root after setting the variable.
+
+**Backend (API + worker + RAG engine)**
+
+Deploy the backend using the mapping table above. The API must be reachable over HTTPS at
+the origin used for `VITE_API_BASE_URL`, and these settings must line up:
+
+| Setting | Where | Value for a split deploy |
+|---|---|---|
+| `VITE_API_BASE_URL` | Vercel build env | `https://api.example.com` |
+| `PUBLIC_WEB_URL` | API env | `https://<vercel-project>.vercel.app` (or custom domain) |
+| `CORS_ORIGINS` | API env | exact frontend origin, e.g. `https://<vercel-project>.vercel.app` (comma-separated, no `*`) |
+| `COOKIE_SECURE` | API env | `true` (HTTPS only) |
+| `COOKIE_SAME_SITE` | API env | `none` when frontend and API are on **different sites** (e.g. `*.vercel.app` + `*.onrender.com`); `lax` when they share a registrable domain (`app.example.com` + `api.example.com`) |
+| `STORAGE_ROOT` | API, worker, RAG | shared filesystem view of the same uploads (see storage row above) |
+
+Notes:
+
+- Cross-site session cookies require `COOKIE_SAME_SITE=none` together with
+  `COOKIE_SECURE=true`; the API refuses `none` without a secure cookie. The frontend
+  already sends credentials and the CSRF header on every request.
+- The frontend streams answers with `fetch` and uploads with `XMLHttpRequest`. If the API
+  sits behind your own reverse proxy, disable response buffering for
+  `/api/conversations/*/messages/stream` and allow request bodies up to
+  `UPLOAD_MAX_BYTES` (26 MB default). Platform proxies (Render, Railway, Fly.io) handle TLS
+  themselves; check their body-size limit and timeout (default `RAG_TIMEOUT_MS` is 300 s).
+- Keep secrets (`SESSION_SECRET`, `RAG_SERVICE_TOKEN`, database URLs, LLM keys) in the
+  hosting dashboard or secret manager, not in Vercel or committed files.
 
 No public deployment has been performed or verified from this repository; no cloud
 credentials were provided, and the instructions above are configuration guidance rather
@@ -297,6 +355,7 @@ locally with `docker compose build rag`.
 | Chat returns `upstream_error` with model-not-found | `LLM_MODEL` differs from the model `ollama-init` pulled. Recreate `ollama-init` after fixing `.env`. |
 | Login succeeds but the browser drops the cookie over `http://<lan-ip>:8080` | Browsers require `Secure` cookies to be HTTPS (localhost is exempt). For a plain-HTTP LAN demo only, set `COOKIE_SECURE=false` and `PUBLIC_WEB_URL`/`CORS_ORIGINS` to that origin. |
 | CORS errors in the browser | `CORS_ORIGINS` does not include the origin you opened. With nginx same-origin mode this should equal `http://localhost:${WEB_PORT}` (or your domain). |
+| Login succeeds but later requests are unauthenticated on a split deployment | Frontend and API are on different sites and the cookie is `SameSite=Lax`. Set `COOKIE_SAME_SITE=none` with `COOKIE_SECURE=true` and list the exact frontend origin in `CORS_ORIGINS`. |
 | Port already in use | Set `WEB_PORT` / `API_HOST_PORT` in `.env` (or pass them as environment variables) and restart. |
 | Upload fails with 413 | Raise `UPLOAD_MAX_BYTES` (and remember nginx allows up to 30 MB in `infrastructure/docker/nginx.conf`). |
 | Out of disk | Prune old images (`docker image prune`), or reduce data; the LLM model and embedding cache are the largest consumers. |
@@ -331,3 +390,6 @@ What has **not** been exercised here:
 - Cloudflare R2 (`STORAGE_DRIVER=r2`) — no bucket credentials were available; the
   Compose stack uses local storage on the `pdf_storage` volume.
 - Multi-host orchestration (Kubernetes/Swarm) or backup/restore drills.
+- Split frontend (Vercel) / backend deployment: `vercel.json` is checked in and validated as
+  JSON, the frontend builds locally, and `COOKIE_SAME_SITE` is covered by API config tests,
+  but no Vercel project or remote API host was created and nothing was pushed.

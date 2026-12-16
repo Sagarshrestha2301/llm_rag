@@ -9,7 +9,7 @@ services; the smoke scripts exercise the real stack.
 | Suite | Command | Last recorded result |
 |---|---|---|
 | RAG engine (pytest) | `.venv\Scripts\python.exe -m pytest services/rag-engine/tests -q` (from repo root) or `python -m pytest -q` (in `services/rag-engine`) | 64 passed in 10.69 s (M6) |
-| Express API (vitest) | `cd apps/api && npm test` (requires MongoDB on `127.0.0.1:27017`) | 66 passed (9 files) in 33.28 s (M6) |
+| Express API (vitest) | `cd apps/api && npm test` (requires MongoDB on `127.0.0.1:27017`) | 68 passed (10 files) in 32.69 s (deployment prep) |
 | React web (vitest) | `cd apps/web && npm test` | 33 passed (6 files) in 6.90 s (M5) |
 | API smoke (live stack) | `node apps/api/scripts/smoke-api.mjs <sample.pdf>` | 10–11 steps passed (M4, M6, M7) |
 | Isolation smoke (live stack) | `node apps/api/scripts/smoke-isolation.mjs` | 17 steps passed (M6) |
@@ -69,6 +69,7 @@ npm run test:watch
 | `usage.test.ts` | Usage records and per-user reporting |
 | `account.test.ts` | Account deletion cascades and session revocation |
 | `isolation.test.ts` | The 10 mandatory isolation checks at the API boundary plus foreign-document attach rejection (11 tests) |
+| `config.test.ts` | `COOKIE_SAME_SITE=none` is rejected without `COOKIE_SECURE=true` and accepted with it (2 tests) |
 
 Tests run with `fileParallelism: false` and share one database; each file calls
 `startDatabase()` / `clearDatabase()` from `tests/helpers.ts`.

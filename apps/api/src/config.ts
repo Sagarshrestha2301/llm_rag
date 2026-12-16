@@ -18,6 +18,9 @@ const EnvSchema = z.object({
   SESSION_SECRET: z.string().min(32).default("development-only-session-secret-change-me"),
   SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(30).default(7),
   COOKIE_SECURE: bool("false"),
+  // "none" is required when the frontend and API are on different sites (e.g. Vercel +
+  // a separate API host); it requires COOKIE_SECURE=true. Same-site subdomains can use lax.
+  COOKIE_SAME_SITE: z.enum(["lax", "none"]).default("lax"),
   CORS_ORIGINS: z.string().default("http://localhost:5173"),
 
   RAG_SERVICE_URL: z.string().url().default("http://127.0.0.1:8001"),
@@ -56,6 +59,9 @@ function parseEnv(): Env {
       .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
       .join("; ");
     throw new Error(`Invalid environment configuration: ${details}`);
+  }
+  if (parsed.data.COOKIE_SAME_SITE === "none" && !parsed.data.COOKIE_SECURE) {
+    throw new Error("COOKIE_SAME_SITE=none requires COOKIE_SECURE=true");
   }
   if (parsed.data.NODE_ENV === "production") {
     if (parsed.data.SESSION_SECRET.startsWith("development-only")) {

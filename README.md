@@ -5,8 +5,10 @@ get answers that cite the exact page and quote — with every quotation verified
 against the user's own document pages, not trusted from the model.
 
 **Status:** all milestones M0–M8 are complete and verified locally. The stack has not been
-deployed publicly (no cloud credentials were used), and every claim below maps to a
-command, test or report in this repository. Live milestone evidence is in
+deployed publicly and the repository has not been pushed yet (no cloud or GitHub
+credentials were used). The repository is prepared for GitHub and for a split frontend
+(Vercel) / backend deployment; every claim below maps to a command, test or report in this
+repository. Live milestone evidence is in
 [`TRACKER.md`](TRACKER.md) and [`docs/implementation-progress.md`](docs/implementation-progress.md).
 
 ---
@@ -191,7 +193,7 @@ apps/
       services/              auth, account, document, conversation, chat, ragClient, storage, pdfUpload
       app.ts config.ts db.ts errors.ts index.ts logger.ts worker.ts
     scripts/                 smoke-api.mjs, smoke-isolation.mjs
-    tests/                   9 Vitest files (66 tests)
+    tests/                   10 Vitest files (68 tests)
   web/                       React 19 + Vite + Tailwind frontend
     src/
       components/            layout + ui primitives
@@ -232,6 +234,7 @@ docs/
   privacy.md limitations.md demo-workflow.md cv-description.md
   implementation-progress.md engineering log with executed test output
 compose.yaml                 full stack: web, api, worker, rag, mongo, redis, qdrant, ollama
+vercel.json                  Vercel build config for the frontend (builds apps/web only)
 .github/workflows/ci.yml     CI: engine, api, web, docker jobs
 TRACKER.md                   milestone checklist, evidence and commit blocks
 .env.example                 local development environment template
@@ -476,7 +479,7 @@ Tistung?".
 | Suite | Command | Last recorded |
 |---|---|---|
 | RAG engine | `.venv\Scripts\python.exe -m pytest services/rag-engine/tests -q` | 64 passed (M6) |
-| API | `cd apps/api && npm test` (needs MongoDB on :27017) | 66 passed, 9 files (M6) |
+| API | `cd apps/api && npm test` (needs MongoDB on :27017) | 68 passed, 10 files |
 | Web | `cd apps/web && npm test` | 33 passed, 6 files (M5) |
 | API smoke | `node apps/api/scripts/smoke-api.mjs sample.pdf` | 11 steps (M7 Compose) |
 | Isolation smoke | `node apps/api/scripts/smoke-isolation.mjs` | 17 steps (M6) |
@@ -660,18 +663,26 @@ Reproduce:
   Redis, Qdrant Cloud, a hosted OpenAI-compatible LLM and the RAG engine on a private host,
   with CORS/TLS and shared `STORAGE_ROOT` considerations. The R2 adapter exists in the API
   but the engine needs a local/shared PDF path; no engine-side R2 fetcher exists yet.
+- **Split frontend/backend (prepared, not deployed):** root `vercel.json` builds only
+  `apps/web` with an SPA rewrite and reads `VITE_API_BASE_URL`; the backend keeps using the
+  existing Dockerfiles/Compose or managed services. Cross-site cookies are supported with
+  `COOKIE_SECURE=true` and `COOKIE_SAME_SITE=none`. Full steps are in
+  `docs/deployment-guide.md` section 9.1.
 - **CI:** `.github/workflows/ci.yml` runs engine tests, API typecheck + tests (with a
   MongoDB service), web typecheck + tests + build, Compose config validation and web/api/
   worker image builds. It has been authored and checked locally, not executed on GitHub.
-- **No public deployment was performed.** No cloud credentials were available, and pushing
-  or deploying requires authorization. The Compose stack was the verified deployment
-  target (section 17).
+- **No public deployment or push was performed.** No cloud or GitHub credentials were
+  available, and pushing or deploying requires authorization. The Compose stack was the
+  verified deployment target (section 17); Vercel and split-hosting instructions are
+  prepared and documented but not exercised.
 
 ## 27. Security considerations
 
 - **Sessions:** random 256-bit cookie token, only HMAC-SHA256 stored server-side under
-  `SESSION_SECRET`; `HttpOnly`, `SameSite=Lax`, `Secure` when `COOKIE_SECURE=true`
-  (enforced in production); TTL index; logout deletes the session.
+  `SESSION_SECRET`; `HttpOnly`, `SameSite` configurable via `COOKIE_SAME_SITE` (`Lax`
+  default, `None` for cross-site split deploys and only with `COOKIE_SECURE=true`),
+  `Secure` when `COOKIE_SECURE=true` (enforced in production); TTL index; logout deletes
+  the session.
 - **CSRF:** every `POST/PATCH/DELETE` requires `X-CSRF-Token`; token returned on
   register/login and rotated by `/auth/me`.
 - **Authorization:** ownership checked server-side on every document/conversation/message

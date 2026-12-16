@@ -21,6 +21,7 @@ copy-paste commit command.
 | M6 — Security and testing | ✅ complete | 66 API tests / 64 engine tests pass; live two-user isolation smoke passed (17 steps) |
 | M7 — Docker and deployment | ✅ complete | Compose stack healthy; `smoke-api.mjs` via nginx 11 steps; restart persistence verified; `docs/deployment-guide.md` |
 | M8 — Portfolio preparation | ✅ complete | Final README (29 sections); diagrams, API docs, reports, screenshots, demo workflow, limitations, privacy, CV description |
+| Deployment preparation (split frontend/backend) | ✅ complete (not pushed or deployed) | M4–M8 committed locally; `vercel.json`, `apps/web/.env.example`, `COOKIE_SAME_SITE` + tests (68 API tests), `docs/deployment-guide.md` §9.1 |
 
 ---
 
@@ -435,6 +436,51 @@ git commit -m "docs: finalize README, architecture and evaluation reports"
 
 ---
 
+## Deployment preparation — split frontend/backend
+
+Layout kept as-is (`apps/web`, `apps/api`, `services/rag-engine`, `infrastructure/`);
+only the deploy configuration is separate.
+
+- [x] M4–M8 committed locally in order on `master` (hashes below)
+- [x] `vercel.json` — Vercel builds only `apps/web` (`cd apps/web && npm ci && npm run build`,
+  output `apps/web/dist`) with an SPA rewrite
+- [x] `apps/web/.env.example` — documents `VITE_API_BASE_URL` (API origin baked at build)
+- [x] `COOKIE_SAME_SITE=lax|none` in API config (default `lax`; `none` requires
+  `COOKIE_SECURE=true`) so cross-site frontend/backend deploys can authenticate
+- [x] `COOKIE_SAME_SITE` added to `.env.example`, `infrastructure/compose.env.example`,
+  `infrastructure/prod.env.example`
+- [x] `docs/deployment-guide.md` section 9.1 — Vercel frontend + separate backend
+  instructions (CORS, `PUBLIC_WEB_URL`, cookies, proxy limits, storage caveat)
+- [x] README deployment/security sections updated; test counts updated (68 API / 64 engine /
+  33 web = 165)
+- [ ] Rename branch to `main`, authenticate GitHub, create remote repository and push
+  (requires user authorization/credentials)
+- [ ] Deploy frontend to Vercel and backend to a host (skipped by user request; no
+  accounts, credentials or paid services used)
+
+**Evidence**
+
+```
+cd apps/api: npm run typecheck → clean; npm test → 68 passed (10 files) in 32.69s
+  (tests/config.test.ts adds 2 tests: rejects SameSite=none without Secure; accepts it with)
+cd apps/web: npm run typecheck → clean; npm test → 33 passed (6 files); npm run build → built
+node -e "JSON.parse(fs.readFileSync('vercel.json'))" → valid
+docker compose --env-file infrastructure/compose.env.example config -q → exit 0
+```
+
+**Commit**
+
+```bash
+git add vercel.json apps/web/.env.example apps/api/src/config.ts \
+  apps/api/src/middleware/auth.ts apps/api/tests/config.test.ts .env.example \
+  infrastructure/compose.env.example infrastructure/prod.env.example \
+  README.md TRACKER.md docs/deployment-guide.md docs/implementation-progress.md \
+  docs/testing-guide.md docs/cv-description.md docs/demo-workflow.md docs/api/rest-api.md
+git commit -m "chore: prepare split frontend and backend deployment"
+```
+
+---
+
 ## Blockers / external requirements
 
 | Item | Needed for | Status |
@@ -443,8 +489,10 @@ git commit -m "docs: finalize README, architecture and evaluation reports"
 | Qdrant | production vector store | embedded local mode tested; server mode exercised in the M7 compose stack (`qdrant_mode: server`) |
 | Cloudflare R2 credentials | production storage | not provided; local adapter used; R2 adapter implemented but no live-bucket evidence |
 | Hosted LLM API key | production generation | not provided; Ollama used locally and in compose; OpenAI-compatible provider unit-tested with mocks only |
+| GitHub account/remote | pushing repository, running CI on GitHub | `gh` installed but not logged in; no remote configured; branch is `master` while CI triggers on `main` (rename before pushing) |
+| Vercel / backend host credentials | split deployment | not provided; `vercel.json` and guide §9.1 prepared, nothing deployed |
 
-> **Uncommitted milestones M4–M8.** Run the commit blocks in order (M4 → M5 → M6 → M7 →
-> M8) so each milestone keeps one commit; M4 is written to exclude files that belong to
-> later milestones. `TRACKER.md` and `docs/implementation-progress.md` are included in
-> the M8 commit block.
+> **Commit state:** M4–M8 were committed locally on `master` (M4 `c03640e`, M5 `2dc8412`,
+> M6 `ce26dc7`, M7 `f3a4e85`, M8 `b297228`); the deployment-preparation commit follows them.
+> Nothing has been pushed. To publish: authenticate `gh auth login`, rename the branch with
+> `git branch -m main`, create the repository and push (requires the user's GitHub account).
