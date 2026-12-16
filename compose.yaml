@@ -1,0 +1,211 @@
+# DocuMind AI — full local/production-like stack.
+#
+#   cp infrastructure/compose.env.example .env     # then replace every CHANGE_ME
+#   docker compose up -d --build
+#
+# Services: web (nginx + React), api (Express), worker (BullMQ), rag (FastAPI),
+# ollama (local LLM), ollama-init (one-shot model pull), mongo, redis, qdrant.
+# Only web and the loopback-bound API port are published to the host.
+name: documind
+
+x-api-environment: &api-environment
+  NODE_ENV: ${NODE_ENV:-production}
+  API_PORT: "4000"
+  PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:-http://localhost:8080}
+  CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+  SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env}
+  SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-7}
+  COOKIE_SECURE: ${COOKIE_SECURE:-true}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  MONGODB_URI: mongodb://${MONGO_ROOT_USERNAME:-documind}:${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD in .env}@mongo:27017/${MONGO_DATABASE:-documind}?authSource=admin
+  RAG_SERVICE_URL: http://rag:8001
+  RAG_SERVICE_TOKEN: ${RAG_SERVICE_TOKEN:?set RAG_SERVICE_TOKEN in .env}
+  RAG_TIMEOUT_MS: ${RAG_TIMEOUT_MS:-300000}
+  STORAGE_DRIVER: local
+  STORAGE_ROOT: /storage
+  UPLOAD_MAX_BYTES: ${UPLOAD_MAX_BYTES:-26214400}
+  DOCUMENT_QUOTA: ${DOCUMENT_QUOTA:-100}
+  STORAGE_QUOTA_BYTES: ${STORAGE_QUOTA_BYTES:-524288000}
+  REDIS_URL: redis://redis:6379/0
+  QUEUE_DRIVER: redis
+  WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-2}
+  BCRYPT_ROUNDS: ${BCRYPT_ROUNDS:-12}
+  RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-120}
+  CHAT_RATE_LIMIT_MAX: ${CHAT_RATE_LIMIT_MAX:-20}
+
+x-api-build: &api-build
+  context: .
+  dockerfile: infrastructure/docker/api.Dockerfile
+
+x-api-depends: &api-depends
+  mongo:
+    condition: service_healthy
+  redis:
+    condition: service_healthy
+  rag:
+    condition: service_healthy
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USERNAME:-documind}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD in .env}
+      MONGO_INITDB_DATABASE: ${MONGO_DATABASE:-documind}
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet --username "$$MONGO_INITDB_ROOT_USERNAME"
+          --password "$$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin
+          --eval "db.adminCommand('ping').ok" | grep -q 1
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  qdrant:
+    image: qdrant/qdrant:v1.15.1
+    restart: unless-stopped
+    volumes:
+      - qdrant_data:/qdrant/storage
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6333"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    volumes:
+      - ollama_models:/root/.ollama
+    # GPU hosts can uncomment this reservation (requires the NVIDIA container toolkit).
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # One-shot: waits for the Ollama server and pulls the configured chat model.
+  # For a GPU host, uncomment the `deploy.resources.reservations` block on ollama.
+  ollama-init:
+    image: ollama/ollama:latest
+    restart: "no"
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      LLM_MODEL: ${LLM_MODEL:-qwen3.5:4b}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - "until ollama list >/dev/null 2>&1; do sleep 2; done; ollama pull \"$$LLM_MODEL\""
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+  rag:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/rag.Dockerfile
+    image: documind-rag:local
+    restart: unless-stopped
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      RAG_SERVICE_TOKEN: ${RAG_SERVICE_TOKEN:?set RAG_SERVICE_TOKEN in .env}
+      RAG_DATA_DIR: /data
+      STORAGE_ROOT: /storage
+      QDRANT_MODE: server
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-documind_chunks}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-sentence-transformers}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-small-en-v1.5}
+      EMBEDDING_MODEL_PATH: ${EMBEDDING_MODEL_PATH:-}
+      EMBEDDING_DIM: ${EMBEDDING_DIM:-384}
+      HF_HOME: /cache/huggingface
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      LLM_MODEL: ${LLM_MODEL:-qwen3.5:4b}
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://ollama:11434}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_NUM_CTX: ${LLM_NUM_CTX:-4096}
+      LLM_TEMPERATURE: ${LLM_TEMPERATURE:-0.0}
+      LLM_SEED: ${LLM_SEED:-0}
+      RERANK_ENABLED: ${RERANK_ENABLED:-false}
+      RAG_CACHE_ENABLED: ${RAG_CACHE_ENABLED:-true}
+      GATE_FLOOR: ${GATE_FLOOR:-0}
+    volumes:
+      - rag_data:/data
+      - pdf_storage:/storage
+      - hf_cache:/cache/huggingface
+    depends_on:
+      qdrant:
+        condition: service_healthy
+
+  api:
+    build: *api-build
+    image: documind-api:local
+    restart: unless-stopped
+    environment:
+      <<: *api-environment
+    ports:
+      - "127.0.0.1:${API_HOST_PORT:-4000}:4000"
+    volumes:
+      - pdf_storage:/storage
+    depends_on: *api-depends
+
+  worker:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/worker.Dockerfile
+    image: documind-worker:local
+    restart: unless-stopped
+    environment:
+      <<: *api-environment
+    volumes:
+      - pdf_storage:/storage
+    depends_on: *api-depends
+
+  web:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/web.Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
+    image: documind-web:local
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  mongo_data:
+  redis_data:
+  qdrant_data:
+  ollama_models:
+  rag_data:
+  pdf_storage:
+  hf_cache:
