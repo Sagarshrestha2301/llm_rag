@@ -67,7 +67,7 @@ export function createApp() {
     const ok = database === "connected";
     response.status(ok ? 200 : 503).json({
       ok,
-      service: "documind-api",
+      service: "ragar-api",
       database,
       rag: engine,
       time: new Date().toISOString(),

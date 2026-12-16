@@ -21,7 +21,7 @@ describe("authentication", () => {
     expect(response.body.csrfToken).toMatch(/^[A-Za-z0-9_-]{20,}$/);
 
     const cookie = String(response.headers["set-cookie"]);
-    expect(cookie).toContain("dm_session=");
+    expect(cookie).toContain("ragar_session=");
     expect(cookie.toLowerCase()).toContain("httponly");
     expect(cookie.toLowerCase()).toContain("samesite=lax");
     expect(cookie).not.toContain("Password12345");
@@ -68,6 +68,10 @@ describe("authentication", () => {
     const anonymous = await alice.agent.get("/api/auth/me");
     expect(anonymous.status).toBe(401);
 
+    const signedOutProbe = await alice.agent.get("/api/auth/session");
+    expect(signedOutProbe.status).toBe(200);
+    expect(signedOutProbe.body.user).toBeNull();
+
     const login = await alice.agent
       .post("/api/auth/login")
       .send({ email: "alice@example.com", password: "Password12345" });
@@ -77,6 +81,11 @@ describe("authentication", () => {
     expect(me.status).toBe(200);
     expect(me.body.user.email).toBe("alice@example.com");
     expect(me.body.csrfToken).toBeTruthy();
+
+    const signedInProbe = await alice.agent.get("/api/auth/session");
+    expect(signedInProbe.status).toBe(200);
+    expect(signedInProbe.body.user.email).toBe("alice@example.com");
+    expect(signedInProbe.body.csrfToken).toBeTruthy();
   });
 
   it("requires a CSRF token for state-changing requests", async () => {
@@ -102,7 +111,7 @@ describe("authentication", () => {
   it("does not accept a session cookie that was never issued", async () => {
     const response = await request(app)
       .get("/api/auth/me")
-      .set("Cookie", "dm_session=forged-token-value-1234567890");
+      .set("Cookie", "ragar_session=forged-token-value-1234567890");
     expect(response.status).toBe(401);
   });
 });

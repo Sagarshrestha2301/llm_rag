@@ -116,7 +116,7 @@ export async function materializePdf(key: string): Promise<MaterializedPdf> {
     return { path: resolveKey(key), cleanup: async () => {} };
   }
   const buffer = await readPdf(key);
-  const directory = path.join(os.tmpdir(), "documind-ingest");
+  const directory = path.join(os.tmpdir(), "ragar-ingest");
   await mkdir(directory, { recursive: true });
   const target = path.join(directory, `${randomUUID()}.pdf`);
   await writeFile(target, buffer);

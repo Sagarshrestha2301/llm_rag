@@ -7,7 +7,7 @@ async function main(): Promise<void> {
   await connectDatabase();
   const app = createApp();
   const server = app.listen(env.API_PORT, () => {
-    logger.info({ port: env.API_PORT, environment: env.NODE_ENV }, "DocuMind API listening");
+    logger.info({ port: env.API_PORT, environment: env.NODE_ENV }, "RAGar API listening");
   });
 
   const shutdown = async (signal: string) => {

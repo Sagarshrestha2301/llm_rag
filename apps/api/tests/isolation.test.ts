@@ -70,7 +70,7 @@ function answerFor(
     usage: { prompt_tokens: 10, completion_tokens: 5 },
     timings_ms: { total: 5 },
     model: "test-model",
-    prompt_version: "dm-1",
+    prompt_version: "ragar-1",
     attempts: 1,
     cached: false,
     search_question: "What does the document say?",

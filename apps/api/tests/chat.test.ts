@@ -58,7 +58,7 @@ function ragAnswer(overrides: Partial<rag.RagAnswer> = {}): rag.RagAnswer {
     usage: { prompt_tokens: 120, completion_tokens: 30 },
     timings_ms: { total: 1200 },
     model: "fake-model",
-    prompt_version: "dm-1",
+    prompt_version: "ragar-1",
     attempts: 1,
     cached: false,
     search_question: "What was the rainfall?",

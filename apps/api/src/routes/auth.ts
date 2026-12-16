@@ -40,6 +40,16 @@ authRouter.post("/logout", requireAuth, requireCsrf, async (request, response) =
   response.status(204).end();
 });
 
+authRouter.get("/session", async (request, response) => {
+  if (!request.auth) {
+    response.json({ user: null });
+    return;
+  }
+  const user = await requireUser(request.auth.userId);
+  const csrfToken = await rotateCsrf(request.auth.sessionId);
+  response.json({ user: view(user), csrfToken });
+});
+
 authRouter.get("/me", requireAuth, async (request, response) => {
   const user = await requireUser(request.auth!.userId);
   const csrfToken = await rotateCsrf(request.auth!.sessionId);

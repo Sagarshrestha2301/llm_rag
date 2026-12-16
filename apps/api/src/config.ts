@@ -1,9 +1,14 @@
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { config as loadEnv } from "dotenv";
 import { z } from "zod";
 
 // The repository root `.env` is the shared file; `apps/api/.env` may override it.
 loadEnv({ path: [path.resolve(process.cwd(), "../../.env"), path.resolve(process.cwd(), ".env")] });
+
+// Anchored to the repository root so `npm run dev` from `apps/api` shares the same
+// storage directory as the RAG engine, whatever the working directory is.
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 
 const bool = (fallback: "true" | "false") =>
   z.enum(["true", "false"]).default(fallback).transform((value) => value === "true");
@@ -13,7 +18,7 @@ const EnvSchema = z.object({
   API_PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   PUBLIC_WEB_URL: z.string().url().default("http://localhost:5173"),
 
-  MONGODB_URI: z.string().min(1).default("mongodb://127.0.0.1:27017/documind"),
+  MONGODB_URI: z.string().min(1).default("mongodb://127.0.0.1:27017/ragar"),
 
   SESSION_SECRET: z.string().min(32).default("development-only-session-secret-change-me"),
   SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(30).default(7),
@@ -28,7 +33,7 @@ const EnvSchema = z.object({
   RAG_TIMEOUT_MS: z.coerce.number().int().min(1000).default(300_000),
 
   STORAGE_DRIVER: z.enum(["local", "r2"]).default("local"),
-  STORAGE_ROOT: z.string().default("./storage"),
+  STORAGE_ROOT: z.string().default(path.join(repoRoot, "storage")),
   UPLOAD_MAX_BYTES: z.coerce.number().int().min(1024).default(26_214_400),
   DOCUMENT_QUOTA: z.coerce.number().int().min(1).default(100),
   STORAGE_QUOTA_BYTES: z.coerce.number().int().min(1024).default(524_288_000),
@@ -90,5 +95,5 @@ export const corsOrigins = env.CORS_ORIGINS.split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
 
-export const sessionCookieName = "dm_session";
+export const sessionCookieName = "ragar_session";
 export const sessionTtlMs = env.SESSION_TTL_DAYS * 24 * 60 * 60 * 1000;
