@@ -21,6 +21,7 @@ services/rag-engine/.pytest_cache/
 node_modules/
 dist/
 apps/*/dist/
+apps/api/.test-storage/
 *.tsbuildinfo
 
 # Local secrets and environment

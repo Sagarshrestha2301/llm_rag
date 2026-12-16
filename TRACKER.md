@@ -15,8 +15,8 @@ copy-paste commit command.
 | M0 — Source audit | ✅ complete | `docs/architecture/existing-rag-audit.md`; 17 existing tests passed |
 | M1 — RAG engine migration | ✅ complete | `services/rag-engine/`; 53 engine tests pass; real Ollama smoke verified |
 | M2 — Retrieval improvements | ✅ complete | 54 engine tests pass; `evaluation/reports/2026-12-16T10-23-33Z-dm-eval-1.md` |
-| M3 — Express backend | 🚧 in progress | auth/documents/conversations/chat implemented; 27 API tests pass |
-| M4 — Upload processing | ⬜ | |
+| M3 — Express backend | ✅ complete | 33 API tests pass; real boot + auth flow on :4011; `docs/api/rest-api.md` |
+| M4 — Upload processing | 🚧 next | |
 | M5 — React frontend | ⬜ | |
 | M6 — Security and testing | ⬜ | |
 | M7 — Docker and deployment | ⬜ | |
@@ -132,14 +132,30 @@ git commit -m "feat: add embedding providers and tenant-filtered hybrid retrieva
 
 ## M3 — Express backend
 
-- [ ] TypeScript project, Express 5, MongoDB/Mongoose
-- [ ] User, Document, Conversation, Message, ProcessingJob, UsageRecord models
-- [ ] Session auth (HTTP-only cookie), CSRF, rate limiting
-- [ ] Document/conversation/chat/usage/admin APIs
-- [ ] Storage abstraction (local + R2)
-- [ ] API docs
+- [x] TypeScript project, Express 5, MongoDB/Mongoose
+- [x] User, Document, Conversation, Message, ProcessingJob, UsageRecord models
+- [x] Session auth (HTTP-only cookie), CSRF, rate limiting
+- [x] Document/conversation/chat/usage/admin APIs
+- [x] Storage abstraction with a local driver (R2 adapter in M4)
+- [x] API docs
 
 **Acceptance**: auth and ownership tests pass; API documented.
+
+**Evidence**
+
+```
+cd apps/api
+npm run typecheck        → clean
+npm test                 → 33 passed (5 files) in 15.01s
+
+real server on :4011 against MongoDB
+  GET  /api/health            ok: true, database: connected, rag.ok: true
+  POST /api/auth/register     201, HttpOnly cookie, csrf length 32
+  GET  /api/documents         0 documents for the new user
+  GET  /api/auth/me           200, rotates CSRF
+  POST /api/auth/logout       204
+  GET  /api/auth/me           401 afterwards
+```
 
 **Commit**
 

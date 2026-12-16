@@ -267,3 +267,90 @@ latency 7981 ms.
 
 M3: Express 5 + TypeScript API - sessions, CSRF, ownership-checked document/conversation
 routes, usage/admin endpoints, and API documentation.
+
+## 2026-12-16 - M3 complete: Express API
+
+### What was built
+
+`apps/api/` - Express 5 on Node 26, TypeScript in strict mode, Mongoose 8.
+
+- **Models**: `User`, `Session`, `Document`, `Conversation`, `Message`, `ProcessingJob`,
+  `UsageRecord`. Indexes cover owner+createdAt, owner+sha256 (unique), session expiry (TTL)
+  and conversation message order.
+- **Auth**: bcrypt (cost 12, 10 in tests), server-side sessions with a 256-bit random token
+  whose HMAC is stored, `HttpOnly` `SameSite=Lax` cookie, `Secure` enforced in production.
+  Login compares against a dummy hash for unknown emails so timing does not reveal whether
+  an account exists, and returns the same message for both failures.
+- **CSRF**: double-submit style token, HMAC-compared in constant time against the session
+  row, required for all unsafe methods. `GET /auth/me` rotates it.
+- **Authorisation**: every document, conversation and message query includes `owner`.
+  Cross-tenant reads, writes, deletes and message posts return `404`, not `403`.
+  Attaching a foreign document id to a conversation is a `400`, never a silent drop.
+- **Routes**: auth, documents (list/read/PDF/delete), conversations (CRUD + messages),
+  streaming chat, per-user usage totals, admin overview.
+- **Streaming**: `POST /conversations/:id/messages/stream` proxies the engine's NDJSON
+  stream as SSE. Ownership and readiness are resolved before the stream opens, so errors
+  are ordinary JSON. The final turn is persisted through the same citation-scoping path as
+  the non-streaming endpoint.
+- **Storage**: local driver with path containment checks. The R2 adapter is deliberately
+  left for M4; selecting `STORAGE_DRIVER=r2` today fails loudly instead of pretending.
+- **Docs**: `docs/api/rest-api.md` - auth flow, CSRF, error envelope, every endpoint,
+  streaming frames, rate limits and security notes.
+
+### Tests executed
+
+```
+cd apps/api
+npm run typecheck
+→ clean
+
+npm test
+→ 5 files, 33 tests passed in 15.01s
+```
+
+The suite covers: cookie flags and no hash leakage; duplicate email 409; weak password 400;
+identical 401 for wrong password and unknown account; CSRF missing/wrong/correct; forged
+session cookie; listing/reading/downloading/deleting another user's document; conversation
+ownership across all verbs; foreign document ids rejected; cross-tenant message post;
+citation ids outside the conversation stripped and marked unverified; history passed to the
+engine; refusal when nothing is ready; engine outage leaves no partial messages; SSE token
+frames and persistence; SSE ownership failure before the stream opens; SSE error frame with
+nothing persisted; usage isolation; non-admin denied the admin overview.
+
+### Real server verification
+
+Started the API on port 4011 against `mongodb://127.0.0.1:27017/documind_smoke` while the
+RAG engine was running on 8001:
+
+```
+GET  /api/health          → ok: true, database: connected, rag.ok: true
+POST /api/auth/register   → 201, HttpOnly cookie, csrf length 32
+GET  /api/documents       → 0 documents
+GET  /api/auth/me         → 200, new csrf token
+POST /api/auth/logout     → 204
+GET  /api/auth/me         → 401
+```
+
+### Findings fixed during the milestone
+
+1. A foreign document id used to be filtered out of the selection, which turned an empty
+   selection into "all documents" - a scope widening bug. It now fails with `400`.
+2. Pino's ESM build has no default export; the app uses the named `pinoHttp` export.
+3. Express 5 types `req.params.id` as `string | string[]`; route handlers narrow it.
+4. Engine citations naming a document outside the conversation were stored as unverified
+   but still kept the foreign `documentId`. They are now stripped.
+
+### Known limitations at this point
+
+- No upload route yet (M4), so documents can only be created by tests or the engine.
+- The SSE relay holds a connection per in-flight answer; fine for one instance, needs
+  sticky sessions or a shared broker behind a load balancer.
+- Rate limits are per-process and keyed by IP; a multi-instance deployment needs a shared
+  store (documented).
+- R2 is not implemented; local storage only.
+- `admin/stats` reads global collections; there is no admin UI yet.
+
+### Next action
+
+M4: multipart upload with magic-byte validation and SHA-256 dedupe, Redis + BullMQ worker
+calling the engine's process/delete endpoints, status lifecycle and retry-safe cleanup.
