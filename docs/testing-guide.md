@@ -1,16 +1,16 @@
 # Testing guide
 
-DocuMind AI has three automated test suites (Python engine, Express API, React web) plus
+RAGar has three automated test suites (Python engine, Express API, React web) plus
 two live smoke scripts. Unit/integration suites run offline with test doubles for external
 services; the smoke scripts exercise the real stack.
 
 ## Quick reference
 
-| Suite | Command | Last recorded result |
+| Suite | Command | Last local result |
 |---|---|---|
-| RAG engine (pytest) | `.venv\Scripts\python.exe -m pytest services/rag-engine/tests -q` (from repo root) or `python -m pytest -q` (in `services/rag-engine`) | 64 passed in 10.69 s (M6) |
-| Express API (vitest) | `cd apps/api && npm test` (requires MongoDB on `127.0.0.1:27017`) | 68 passed (10 files) in 32.69 s (deployment prep) |
-| React web (vitest) | `cd apps/web && npm test` | 33 passed (6 files) in 6.90 s (M5) |
+| RAG engine (pytest) | `.venv\Scripts\python.exe -m pytest services/rag-engine/tests -q` (from repo root) or `python -m pytest -q` (in `services/rag-engine`) | 64 passed (9 files) in 20.91 s |
+| Express API (vitest) | `cd apps/api && npm test` (requires MongoDB on `127.0.0.1:27017`) | 68 passed (10 files) in 45.34 s |
+| React web (vitest) | `cd apps/web && npm test` | 40 passed (8 files) in 9.25 s |
 | API smoke (live stack) | `node apps/api/scripts/smoke-api.mjs <sample.pdf>` | 10–11 steps passed (M4, M6, M7) |
 | Isolation smoke (live stack) | `node apps/api/scripts/smoke-isolation.mjs` | 17 steps passed (M6) |
 
@@ -48,7 +48,7 @@ Some tests write minimal PDFs into `tmp_path`; no committed corpus is required.
 ## 2. API tests (`apps/api/tests`)
 
 Requirements: a local MongoDB reachable at `mongodb://127.0.0.1:27017` (the suite uses
-the database `documind_test` and drops it). `vitest.config.ts` sets all other test env
+the database `ragar_test` and drops it). `vitest.config.ts` sets all other test env
 vars itself; `QUEUE_DRIVER=inline` runs jobs in-process. The RAG client is mocked per test
 (`vi.mock("../src/services/ragClient.js")`); no Python service or Ollama is needed.
 
@@ -87,6 +87,8 @@ npm test
 
 | File | Covers |
 |---|---|
+| `components/layout/app-shell.test.tsx` | Workspace shell navigation, account menu and mobile layout structure |
+| `pages/landing.test.tsx` | Landing narrative, feature copy and call-to-action routing |
 | `features/auth/auth.test.tsx` | Login/register forms, validation errors, redirect on success |
 | `features/dashboard/dashboard.test.tsx` | Dashboard stats and empty/loading states |
 | `features/documents/documents.test.tsx` | Upload control, status badges, document library, delete confirmation |

@@ -1,6 +1,6 @@
 # Development guide
 
-How to set up, run, change and debug DocuMind AI locally.
+How to set up, run, change and debug RAGar locally.
 
 ## 1. Repository layout
 
@@ -10,25 +10,24 @@ apps/
   web/                  React 19 + Vite + Tailwind frontend
 services/
   rag-engine/           FastAPI + Python 3.12 RAG engine
-evaluation/             dataset, runner, reports (dm-eval-1)
+evaluation/             dataset, runner, reports (ragar-eval-1)
 infrastructure/
   docker/               Dockerfiles (api, worker, rag, web) and nginx.conf
   compose.env.example   env template for docker compose
   prod.env.example      env template for managed-service production
 docs/
-  architecture/         audit, reuse plan, target architecture, roadmap
+  architecture/         target architecture, diagrams
   architecture/decisions/  ADRs 0001–0008
   api/rest-api.md       REST API reference
   screenshots/          captures from the running app
-  implementation-progress.md  engineering log per milestone
   development-guide.md, testing-guide.md, deployment-guide.md
+  privacy.md, limitations.md
 compose.yaml            full stack: web, api, worker, rag, mongo, redis, qdrant, ollama
-TRACKER.md              milestone checklist, evidence and commit blocks
 .env.example            local development environment template
 ```
 
-Details on what each module does are in `docs/architecture/target-architecture.md` and
-`docs/architecture/reuse-and-refactoring-plan.md`.
+Details on what each module does are in `docs/architecture/target-architecture.md`;
+component responsibilities are listed in the code map below.
 
 ## 2. Prerequisites
 
@@ -59,6 +58,7 @@ Key variables for local development (see `.env.example` for the complete annotat
 
 `STORAGE_ROOT` must be the same absolute path for the API/worker and the engine: uploads
 are written there by the API and read there by the engine, which rejects paths outside it.
+Both default to `<repository root>/storage`, so if you override it, set it for both.
 `RAG_SERVICE_TOKEN` is the shared bearer token for the internal engine API. In production
 the API additionally validates secrets and `COOKIE_SECURE=true` at startup
 (`apps/api/src/config.ts`).
@@ -209,19 +209,17 @@ secrets, `docker compose up -d --build`.
 
 ## 7. Development workflow
 
-1. Pick the next milestone item in `TRACKER.md`; read the relevant ADRs first.
+1. Read the relevant ADRs in `docs/architecture/decisions/` before changing a boundary.
 2. Make focused changes that follow existing module boundaries and naming.
 3. Update or add tests alongside the change (see `docs/testing-guide.md`).
 4. Run the relevant suite and type checks:
    - engine: `python -m pytest -q` in `services/rag-engine`
    - API: `npm run typecheck && npm test` in `apps/api`
-   - web: `npm run typecheck && npm test` in `apps/web`
+   - web: `npm run typecheck && npm run build && npm test` in `apps/web`
 5. For changes touching ingestion, chat, auth or storage, run the live smoke scripts
-   against the real stack as well.
-6. Record the outcome in `docs/implementation-progress.md` and update `TRACKER.md`
-   checkboxes only after the acceptance criteria are verified. Add a copy-paste commit
-   block.
-7. If the change alters architecture, auth, storage or retrieval boundaries, add an ADR in
+   against the real stack as well, and re-run `evaluation/run_eval.py` when retrieval or
+   generation changes.
+6. If the change alters architecture, auth, storage or retrieval boundaries, add an ADR in
    `docs/architecture/decisions/` using the same `NNNN-title.md` format.
 
 ### Conventions
@@ -249,7 +247,7 @@ secrets, `docker compose up -d --build`.
   (`pages/`, `chunks/`, `cache/`, `meta/`). Delete the directory only for a user you own
   and only after removing their documents through the API to keep Qdrant/Mongo consistent.
 - **Reset local state:** stop services, delete `storage/`, `services/rag-engine/data/`
-  (or the configured `RAG_DATA_DIR`) and the MongoDB `documind` database. Do not reset a
+  (or the configured `RAG_DATA_DIR`) and the MongoDB `ragar` database. Do not reset a
   database that holds anything you care about.
 - **Embedding/model issues:** check that the model directory exists (`models/` is
   git-ignored) or set `EMBEDDING_MODEL_PATH`; `hashing` embeddings are for tests only.
@@ -258,8 +256,7 @@ secrets, `docker compose up -d --build`.
 
 ## 9. Git workflow
 
-The repository keeps one commit per milestone; `TRACKER.md` contains the exact `git add` /
-`git commit` block for every milestone M0–M8. Commit in milestone order. Keep `.env`,
-`storage/`, `services/rag-engine/data/`, `evaluation/.work/`, `models/` and
-`node_modules/` out of git — `.gitignore` already covers them. Do not push without the
-owner's explicit authorization.
+Keep commits focused and reviewable. Keep `.env`, `storage/`,
+`services/rag-engine/data/`, `evaluation/.work/`, `models/` and `node_modules/` out of
+git — `.gitignore` already covers them. Do not push without the owner's explicit
+authorization.

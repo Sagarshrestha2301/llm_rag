@@ -1,6 +1,6 @@
 # Known limitations and future improvements
 
-Honest inventory of what DocuMind AI does not do, what was not verified, and what would
+Honest inventory of what RAGar does not do, what was not verified, and what would
 come next. Every item here is a deliberate statement, not a hidden defect.
 
 ## 1. Product and input coverage
@@ -90,9 +90,10 @@ come next. Every item here is a deliberate statement, not a hidden defect.
   a document or account is deleted, the local cleanup proceeds and the failure is logged;
   orphaned workspace files/vectors may remain (never readable by other users). There is no
   background reaper for orphans.
-- **CSRF model.** CSRF token is returned by `/auth/register`, `/auth/login` and rotated on
-  `/auth/me`; clients must keep the latest token. There is no double-submit cookie
-  fallback; non-browser clients must follow the same header contract.
+- **CSRF model.** CSRF token is returned by `/auth/register`, `/auth/login`, `/auth/session`
+  and `/auth/me`, and rotated on the two session reads; clients must keep the latest token.
+  There is no double-submit cookie fallback; non-browser clients must follow the same
+  header contract.
 - **No field-level encryption.** Data at rest relies on the host/volume/database
   encryption; internal traffic between containers is plain HTTP over the private Compose
   network (use TLS/private networking in a real deployment).
@@ -134,11 +135,12 @@ come next. Every item here is a deliberate statement, not a hidden defect.
 
 ## 6. Frontend
 
-- Responsive layout and loading/empty/error states are implemented and browser-tested in
-  M5, but only on Chromium; Safari/Firefox and mobile-device testing were not performed.
-- The browser E2E journey was run manually via browser automation (9 steps), not as a
-  committed Playwright suite; the committed web tests are Vitest + Testing Library with
-  mocked APIs.
+- Responsive layout and loading/empty/error states are implemented and browser-checked at
+  desktop (1440×900) and mobile (390×844) viewports in Chromium; Safari/Firefox and
+  physical devices were not tested.
+- The browser journey was run manually via browser automation (upload, streaming verified
+  answer, PDF viewer, desktop and mobile checks), not as a committed Playwright suite; the
+  committed web tests are Vitest + Testing Library with mocked APIs.
 - No offline/PWA support, dark-mode toggle, keyboard shortcut layer or accessibility
   audit (WCAG) was performed.
 - Conversation history is not paginated; long histories load in one request (chat context

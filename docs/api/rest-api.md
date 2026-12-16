@@ -1,4 +1,4 @@
-# DocuMind API
+# RAGar API
 
 Express 5 + TypeScript. JSON over HTTP, cookie sessions, CSRF on every mutating request.
 The RAG engine is a private service; the browser never talks to it.
@@ -15,7 +15,7 @@ Sessions are server-side. The cookie holds a random 256-bit token; MongoDB store
 HMAC-SHA256 under `SESSION_SECRET`. Logging out deletes the session row.
 
 ```
-Set-Cookie: dm_session=<opaque token>; HttpOnly; SameSite=Lax; Path=/; Max-Age=604800
+Set-Cookie: ragar_session=<opaque token>; HttpOnly; SameSite=Lax; Path=/; Max-Age=604800
 ```
 
 `Secure` is added when `COOKIE_SECURE=true`, which production mode enforces. There is no
@@ -30,20 +30,26 @@ Every `POST`, `PATCH` and `DELETE` requires the header
 X-CSRF-Token: <token>
 ```
 
-The token is returned by `POST /auth/register`, `POST /auth/login` and `GET /auth/me`.
-`GET /auth/me` **rotates** the token, so a client must store the value from the latest
-response. A missing or stale token is `403` with `error.code = "forbidden"`; it is not a
-401, because the session itself is valid.
+The token is returned by `POST /auth/register`, `POST /auth/login`, `GET /auth/session` and
+`GET /auth/me`. Both session reads **rotate** the token, so a client must store the value
+from the latest response. A missing or stale token is `403` with
+`error.code = "forbidden"`; it is not a 401, because the session itself is valid.
 
 ### Session endpoints
 
 | Method | Path | Body | Success |
 |---|---|---|---|
+| GET | `/auth/session` | — | `200 { user: null }` when signed out, else `{ user, csrfToken }` |
 | POST | `/auth/register` | `{ email, password, name }` | `201 { user, csrfToken }` |
 | POST | `/auth/login` | `{ email, password }` | `200 { user, csrfToken }` |
 | POST | `/auth/logout` | — | `204` |
 | GET | `/auth/me` | — | `200 { user, csrfToken }` |
 | DELETE | `/account` | `{ password }` | `204`; permanently deletes the account and all owned data |
+
+`GET /auth/session` is the public session probe the web client uses on load: without a
+valid session it answers `200 { "user": null }`, so signed-out pages do not produce a
+console 401. With a session it returns the user and a rotated `csrfToken`. `GET /auth/me`
+requires a session and returns `401 unauthorized` when signed out.
 
 `user` is `{ id, email, name, role }`. Password rules: 10–200 characters, at least one
 letter and one digit. An unknown email and a wrong password return the same `401` message.
@@ -268,9 +274,9 @@ no owner or internal fields are exposed. `admin/stats` returns
 ```json
 {
   "ok": true,
-  "service": "documind-api",
+  "service": "ragar-api",
   "database": "connected",
-  "rag": { "ok": true, "detail": { "service": "documind-rag-engine", "…": "…" } },
+  "rag": { "ok": true, "detail": { "service": "ragar-rag-engine", "…": "…" } },
   "time": "2026-12-16T10:27:04.816Z"
 }
 ```

@@ -1,8 +1,8 @@
 # Privacy and data handling
 
-This document describes what DocuMind AI stores, where it goes, how users delete it and
+This document describes what RAGar stores, where it goes, how users delete it and
 what is **not** implemented. It is an engineering description, not a legal compliance
-statement. DocuMind AI has not been assessed against GDPR, CCPA, HIPAA or any other
+statement. RAGar has not been assessed against GDPR, CCPA, HIPAA or any other
 regulation, and no regulatory compliance is claimed.
 
 ## 1. What is stored and where
@@ -33,7 +33,7 @@ supplies a user id.
   if the model is not already cached.
 - **Hosted LLM (`LLM_PROVIDER=openai_compatible`):** the question and the top retrieved
   passages (up to 5 by default, limited by `MAX_CONTEXT_CHARS`) are sent to the configured
-  provider with `LLM_API_KEY`. Whatever that provider retains is outside DocuMind's control;
+  provider with `LLM_API_KEY`. Whatever that provider retains is outside RAGar's control;
   review the provider's data policy before using confidential documents.
 - **Cloudflare R2 (`STORAGE_DRIVER=r2`):** PDFs are written to the configured R2 bucket
   instead of local disk. The engine still needs a local copy to ingest; see the note in

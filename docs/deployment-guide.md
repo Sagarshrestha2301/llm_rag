@@ -1,6 +1,6 @@
 # Deployment guide
 
-This guide covers running DocuMind AI as a self-contained Docker Compose stack. The same
+This guide covers running RAGar as a self-contained Docker Compose stack. The same
 stack is used for local production-like testing and as the reference for a single-host
 deployment.
 
@@ -108,8 +108,8 @@ Copy `infrastructure/compose.env.example` to `.env` in the repository root (alre
 |---|---|---|
 | `SESSION_SECRET` | **required** | HMAC key for session cookies. API refuses to boot in production if missing or development-like. |
 | `RAG_SERVICE_TOKEN` | **required** | Shared bearer token between API/worker and the RAG service. |
-| `MONGO_ROOT_USERNAME` / `MONGO_ROOT_PASSWORD` | `documind` / **required** | MongoDB root credentials created on first boot. |
-| `MONGO_DATABASE` | `documind` | Database name. |
+| `MONGO_ROOT_USERNAME` / `MONGO_ROOT_PASSWORD` | `ragar` / **required** | MongoDB root credentials created on first boot. |
+| `MONGO_DATABASE` | `ragar` | Database name. |
 | `COOKIE_SECURE` | `true` | Session cookie `Secure` flag. Keep `true` in production behind HTTPS. Set to `false` only for a plain-HTTP demo on a non-localhost host. |
 | `PUBLIC_WEB_URL` | `http://localhost:8080` | Public origin used for link generation. |
 | `CORS_ORIGINS` | `http://localhost:8080` | Comma-separated allowed browser origins. When the UI is served through nginx on the same origin, the browser only calls that origin, so this must match `PUBLIC_WEB_URL`. |
@@ -118,7 +118,7 @@ Copy `infrastructure/compose.env.example` to `.env` in the repository root (alre
 | `VITE_API_BASE_URL` | empty | Build-time API base for the web bundle. Empty means "same origin, `/api`", which nginx proxies. Set only when the API is on a different origin. Changing it requires rebuilding the `web` image (`docker compose build web`). |
 | `LLM_PROVIDER` / `LLM_MODEL` | `ollama` / `qwen3.5:4b` | Generation backend. `ollama` talks to the `ollama` service (`LLM_BASE_URL=http://ollama:11434`). `openai_compatible` works with `LLM_BASE_URL`/`LLM_API_KEY`. `ollama-init` pulls `LLM_MODEL`, so keep the two in sync. |
 | `EMBEDDING_PROVIDER` / `EMBEDDING_MODEL` / `EMBEDDING_DIM` | `sentence-transformers` / `BAAI/bge-small-en-v1.5` / `384` | Embeddings used for indexing and retrieval. The model is downloaded to the `hf_cache` volume on first ingestion (the container needs outbound network once). `EMBEDDING_MODEL_PATH` points at a local directory if you mount the model instead; `hashing` is for tests only. |
-| `QDRANT_COLLECTION` | `documind_chunks` | Collection name inside Qdrant. |
+| `QDRANT_COLLECTION` | `ragar_chunks` | Collection name inside Qdrant. |
 | `RERANK_ENABLED` | `false` | Cross-encoder rerank; leave off unless you have measured a gain. |
 | `RAG_CACHE_ENABLED` | `true` | Per-workspace answer cache (verified answers only). |
 | `UPLOAD_MAX_BYTES` / `DOCUMENT_QUOTA` / `STORAGE_QUOTA_BYTES` | 25 MiB / 100 / 500 MiB | Per-user upload and storage limits. |
@@ -143,13 +143,13 @@ If you change `LLM_MODEL`, recreate `ollama-init` so the new model is pulled:
 
 | Volume | Contents | Backup |
 |---|---|---|
-| `documind_mongo_data` | users, sessions, documents metadata, conversations, messages, usage | `docker compose exec mongo mongodump --username documind --password "$MONGO_ROOT_PASSWORD" --authenticationDatabase admin --db documind --archive=/data/db/backup.archive` then copy the archive out |
-| `documind_pdf_storage` | original PDFs keyed by `<userId>/<documentId>.pdf` | copy from a helper container or `docker cp` |
-| `documind_rag_data` | per-user workspace page/chunk JSON and the answer cache | copy |
-| `documind_qdrant_data` | vector collection | copy the volume directory or take a Qdrant snapshot |
-| `documind_redis_data` | BullMQ jobs (AOF) | optional; unfinished jobs are re-queued by the API on demand |
-| `documind_ollama_models` | LLM weights | optional; re-pulled by `ollama-init` |
-| `documind_hf_cache` | embedding model cache | optional; re-downloaded on first ingest |
+| `ragar_mongo_data` | users, sessions, documents metadata, conversations, messages, usage | `docker compose exec mongo mongodump --username ragar --password "$MONGO_ROOT_PASSWORD" --authenticationDatabase admin --db ragar --archive=/data/db/backup.archive` then copy the archive out |
+| `ragar_pdf_storage` | original PDFs keyed by `<userId>/<documentId>.pdf` | copy from a helper container or `docker cp` |
+| `ragar_rag_data` | per-user workspace page/chunk JSON and the answer cache | copy |
+| `ragar_qdrant_data` | vector collection | copy the volume directory or take a Qdrant snapshot |
+| `ragar_redis_data` | BullMQ jobs (AOF) | optional; unfinished jobs are re-queued by the API on demand |
+| `ragar_ollama_models` | LLM weights | optional; re-pulled by `ollama-init` |
+| `ragar_hf_cache` | embedding model cache | optional; re-downloaded on first ingest |
 
 The original PDFs, MongoDB metadata, workspace files and Qdrant vectors must be backed
 up together; restoring only some of them leaves documents pointing at missing pages or

@@ -18,7 +18,7 @@ flowchart LR
     llm["Ollama / OpenAI-compatible LLM"]
     storage[("PDF storage<br/>local volume or R2")]
 
-    user -->|HTTPS · dm_session cookie · X-CSRF-Token| web
+    user -->|HTTPS · ragar_session cookie · X-CSRF-Token| web
     web -->|"/api/* same origin (nginx) or CORS"| api
     api --> mongo
     api -->|enqueue job| redis

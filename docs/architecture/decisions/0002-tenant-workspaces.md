@@ -6,7 +6,7 @@ Status: accepted (2026-12-16)
 
 The source project had one corpus, one page index, one answer cache (`index/answer-cache.json`)
 and one vector table. Reusing any of those for multiple users would leak documents across
-accounts. The audit lists each global (`docs/architecture/existing-rag-audit.md` §4).
+accounts, so none of that shared state could survive the move to multiple tenants.
 
 ## Decision
 
