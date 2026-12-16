@@ -54,7 +54,7 @@ def configure_environment() -> None:
     os.environ.setdefault("RAG_DATA_DIR", str(WORK_ROOT / "data"))
     os.environ.setdefault("STORAGE_ROOT", str(WORK_ROOT / "storage"))
     os.environ.setdefault("QDRANT_MODE", "memory")
-    os.environ.setdefault("QDRANT_COLLECTION", "documind_eval")
+    os.environ.setdefault("QDRANT_COLLECTION", "ragar_eval")
     os.environ.setdefault("EMBEDDING_PROVIDER", "sentence-transformers")
     os.environ.setdefault("EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5")
     os.environ.setdefault("EMBEDDING_DIM", "384")
@@ -85,7 +85,7 @@ def build_pdfs(corpus: dict) -> dict[str, Path]:
         for text in document["pages"]:
             page = pdf.new_page()
             page.insert_textbox(pymupdf.Rect(60, 60, 540, 760), text, fontsize=12)
-        pdf.set_metadata({"title": document["name"], "author": "DocuMind evaluation"})
+        pdf.set_metadata({"title": document["name"], "author": "RAGar evaluation"})
         pdf.save(str(path))
         pdf.close()
         paths[document["id"]] = path

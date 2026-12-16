@@ -1,8 +1,8 @@
-# Evaluation report — dm-eval-1
+# Evaluation report — ragar-eval-1
 
 - Date: 2026-12-16T10:23:33+00:00
 - Commit: `0ae1f12`
-- Dataset SHA-256: `4411735f806d223c874f71f876e51f547f15e0755e15f92ed2d026748dc43238`
+- Dataset SHA-256: `821439787a601a10a344bdf2519e9f17b0b93c5ff50d047ac88542e6355a6b0f`
 - Python: 3.14.10 on Windows-11-10.0.26300-SP0
 - Embeddings: sentence-transformers / C:\Users\sagar\Downloads\project\llm_rag\models\bge-small-en-v1.5 (dim 384)
 - LLM: ollama / qwen3.5:4b

@@ -1,6 +1,6 @@
 {
-  "dataset_version": "dm-eval-1",
-  "description": "Self-authored evaluation corpus for DocuMind AI. Six short technical documents with known page-level evidence and twenty questions (seventeen answerable, three unanswerable). Written for this repository so results need no external corpus or network access.",
+  "dataset_version": "ragar-eval-1",
+  "description": "Self-authored evaluation corpus for RAGar. Twelve short technical documents with known page-level evidence and forty questions (thirty-seven answerable, three unanswerable). Written for this repository so results need no external corpus or network access.",
   "documents": [
     {
       "id": "flood-1970",

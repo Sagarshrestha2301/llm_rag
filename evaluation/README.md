@@ -1,7 +1,7 @@
 # Evaluation
 
-Reproducible measurement of retrieval quality and grounded answering for the DocuMind
-RAG engine. Everything here runs offline after the models are on disk: no external
+Reproducible measurement of retrieval quality and grounded answering for the RAGar
+engine. Everything here runs offline after the models are on disk: no external
 corpus, no API keys, no network calls.
 
 ```bash
@@ -22,7 +22,7 @@ workspace live in `evaluation/.work/`; both are ignored by git.
 
 ## Dataset
 
-`dataset/corpus.json`, version `dm-eval-1`:
+`dataset/corpus.json`, version `ragar-eval-1`:
 
 - 12 short self-authored documents, 3 pages each, on Nepali water, agriculture, energy
   and hazards. All numbers are invented for evaluation. Nothing is copied from a real
@@ -57,10 +57,9 @@ gold page. Chunks can span pages, so containment is used rather than equality.
 
 ## Latest run
 
-Recorded `2026-12-16T10:23:33Z` on Windows 11, Python 3.14.10, commit `0ae1f12` plus the
-uncommitted evaluation and retrieval changes. Report:
-`reports/2026-12-16T10-23-33Z-dm-eval-1.json`. Dataset SHA-256
-`4411735f806d223c874f71f876e51f547f15e0755e15f92ed2d026748dc43238`.
+Recorded `2026-12-16T10:23:33Z` on Windows 11, Python 3.14.10. Report:
+`reports/2026-12-16T10-23-33Z-ragar-eval-1.json`. Dataset SHA-256
+`821439787a601a10a344bdf2519e9f17b0b93c5ff50d047ac88542e6355a6b0f`.
 
 Configuration: `BAAI/bge-small-en-v1.5` (384 dims) via sentence-transformers,
 `cross-encoder/ms-marco-MiniLM-L-6-v2` for reranking, Ollama `qwen3.5:4b` for answers,

@@ -1,9 +1,9 @@
 {
   "date": "2026-12-16T10:23:33+00:00",
   "dataset": {
-    "version": "dm-eval-1",
+    "version": "ragar-eval-1",
     "path": "evaluation/dataset/corpus.json",
-    "sha256": "4411735f806d223c874f71f876e51f547f15e0755e15f92ed2d026748dc43238",
+    "sha256": "821439787a601a10a344bdf2519e9f17b0b93c5ff50d047ac88542e6355a6b0f",
     "documents": 12,
     "questions": 40,
     "answerable": 37,
