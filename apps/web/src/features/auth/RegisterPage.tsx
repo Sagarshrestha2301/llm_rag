@@ -5,7 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { Button } from "../../components/ui/button";
 import { Alert } from "../../components/ui/card";
-import { FieldError, Input, Label } from "../../components/ui/field";
+import { FieldError, Input, Label, PasswordInput } from "../../components/ui/field";
 import { errorMessage } from "../../lib/api";
 import { AuthShell } from "./AuthShell";
 import { useAuth } from "./auth";
@@ -98,9 +98,8 @@ export function RegisterPage() {
         </div>
         <div>
           <Label htmlFor="password">Password</Label>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="new-password"
             aria-invalid={!!errors.password}
             aria-describedby={errors.password ? "password-error" : "password-hint"}
@@ -113,9 +112,8 @@ export function RegisterPage() {
         </div>
         <div>
           <Label htmlFor="confirmPassword">Confirm password</Label>
-          <Input
+          <PasswordInput
             id="confirmPassword"
-            type="password"
             autoComplete="new-password"
             aria-invalid={!!errors.confirmPassword}
             aria-describedby={errors.confirmPassword ? "confirm-error" : undefined}
@@ -129,7 +127,7 @@ export function RegisterPage() {
       </form>
 
       <p className="mt-8 text-[13px] text-ink-500 lg:hidden">
-        Your documents. Your knowledge. Zero nonsense.
+        Every answer quotes the page it came from.
       </p>
     </AuthShell>
   );

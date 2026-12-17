@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
+import { useDialogFocus } from "../../lib/useDialogFocus";
 import { cn } from "../../lib/utils";
 import { Button } from "./button";
 
@@ -13,7 +14,7 @@ export interface SheetProps {
   className?: string;
 }
 
-/** Accessible slide-over panel (role=dialog, Escape to close, focus moves into the panel). */
+/** Accessible slide-over panel (role=dialog, focus trap, Escape to close, focus restored on close). */
 export function Sheet({
   open,
   onClose,
@@ -24,20 +25,7 @@ export function Sheet({
   className,
 }: SheetProps) {
   const panelRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-    panelRef.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  useDialogFocus(open, panelRef, onClose);
 
   if (!open) {
     return null;

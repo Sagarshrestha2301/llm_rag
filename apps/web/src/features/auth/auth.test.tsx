@@ -59,6 +59,19 @@ describe("LoginPage", () => {
 
     expect(await screen.findByText("Email or password is incorrect")).toBeInTheDocument();
   });
+
+  it("lets the user show and hide the password", async () => {
+    const user = userEvent.setup();
+    mockApi({});
+    renderAt({ path: "/login", element: <LoginPage />, user: null });
+
+    const field = screen.getByLabelText("Password");
+    expect(field).toHaveAttribute("type", "password");
+    await user.click(screen.getByRole("button", { name: "Show password" }));
+    expect(field).toHaveAttribute("type", "text");
+    await user.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(field).toHaveAttribute("type", "password");
+  });
 });
 
 describe("RegisterPage", () => {

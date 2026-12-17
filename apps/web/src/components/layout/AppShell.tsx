@@ -8,10 +8,11 @@ import {
   Shield,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../../features/auth/auth";
 import { CitationViewerProvider } from "../../features/pdf/CitationViewer";
+import { useDialogFocus } from "../../lib/useDialogFocus";
 import { cn } from "../../lib/utils";
 import { BrandLockup } from "../brand/Brand";
 import { Button } from "../ui/button";
@@ -82,19 +83,8 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
 
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  useEffect(() => {
-    if (!mobileOpen) {
-      return;
-    }
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setMobileOpen(false);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [mobileOpen]);
+  const drawerRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocus(mobileOpen, drawerRef, () => setMobileOpen(false));
 
   return (
     <CitationViewerProvider>
@@ -104,7 +94,14 @@ export function AppShell() {
         </aside>
 
         {mobileOpen && (
-          <div className="fixed inset-0 z-40 flex lg:hidden">
+          <div
+            ref={drawerRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation"
+            className="fixed inset-0 z-40 flex focus:outline-none lg:hidden"
+          >
             <button
               type="button"
               aria-label="Close navigation"
@@ -129,7 +126,7 @@ export function AppShell() {
             <Button variant="ghost" size="icon" onClick={() => setMobileOpen(true)} aria-label="Open navigation">
               <Menu className="h-5 w-5" aria-hidden="true" />
             </Button>
-            <BrandLockup to="/dashboard" size="sm" showTagline={false} />
+            <BrandLockup to="/dashboard" size="sm" />
           </header>
 
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">

@@ -5,7 +5,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { Button } from "../../components/ui/button";
 import { Alert } from "../../components/ui/card";
-import { FieldError, Input, Label } from "../../components/ui/field";
+import { FieldError, Input, Label, PasswordInput } from "../../components/ui/field";
 import { errorMessage } from "../../lib/api";
 import { AuthShell } from "./AuthShell";
 import { useAuth } from "./auth";
@@ -82,9 +82,8 @@ export function LoginPage() {
         </div>
         <div>
           <Label htmlFor="password">Password</Label>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete="current-password"
             aria-invalid={!!errors.password}
             aria-describedby={errors.password ? "password-error" : undefined}
@@ -98,7 +97,7 @@ export function LoginPage() {
       </form>
 
       <p className="mt-8 text-[13px] text-ink-500 lg:hidden">
-        Your documents. Your knowledge. Zero nonsense.
+        Every answer quotes the page it came from.
       </p>
     </AuthShell>
   );
