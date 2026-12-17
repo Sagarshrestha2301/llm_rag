@@ -35,12 +35,20 @@ export function CitationCard({ citation }: { citation: Citation }) {
           </span>
           <span className="font-mono text-[11px] text-ink-600">Page {citation.page ?? "?"}</span>
           {verified ? (
-            <Badge tone="success" className="gap-1">
-              <BadgeCheck className="h-3 w-3" aria-hidden="true" /> Verified
+            <Badge
+              tone="success"
+              className="gap-1"
+              title="This quotation was found on the cited page."
+            >
+              <BadgeCheck className="h-3 w-3" aria-hidden="true" /> Quote found on page
             </Badge>
           ) : (
-            <Badge tone="warning" className="gap-1">
-              <ShieldAlert className="h-3 w-3" aria-hidden="true" /> Unverified
+            <Badge
+              tone="warning"
+              className="gap-1"
+              title="This quotation could not be confirmed on the cited page."
+            >
+              <ShieldAlert className="h-3 w-3" aria-hidden="true" /> Quote not confirmed
             </Badge>
           )}
         </div>

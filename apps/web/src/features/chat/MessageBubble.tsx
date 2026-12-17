@@ -16,7 +16,7 @@ export function MessageBubble({ message }: { message: Message }) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      // clipboard permission denied — no state change
+      // clipboard permission denied: no state change
     }
   };
 
@@ -48,13 +48,21 @@ export function MessageBubble({ message }: { message: Message }) {
 
         <div className="flex flex-wrap items-center gap-2">
           {message.status === "verified" && (
-            <Badge tone="success" className="gap-1">
-              <BadgeCheck className="h-3 w-3" aria-hidden="true" /> Citations verified
+            <Badge
+              tone="success"
+              className="gap-1"
+              title="The quoted words were found on the cited page. This checks where the words come from, not that the whole answer is correct."
+            >
+              <BadgeCheck className="h-3 w-3" aria-hidden="true" /> Quotations matched to page
             </Badge>
           )}
           {message.status === "unverified" && (
-            <Badge tone="warning" className="gap-1">
-              <ShieldAlert className="h-3 w-3" aria-hidden="true" /> Citation check failed
+            <Badge
+              tone="warning"
+              className="gap-1"
+              title="The quotation could not be confirmed on the cited page. Treat this answer as unconfirmed."
+            >
+              <ShieldAlert className="h-3 w-3" aria-hidden="true" /> Quotation not confirmed
             </Badge>
           )}
           {message.status === "not_found" && <Badge tone="warning">Not found in your documents</Badge>}

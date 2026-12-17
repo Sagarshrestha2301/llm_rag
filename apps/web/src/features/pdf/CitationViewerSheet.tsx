@@ -17,11 +17,12 @@ interface Props {
 
 /**
  * Authenticated PDF viewer built on PDF.js. The file comes from the session-protected
- * `/api/documents/:id/file` route as bytes — the browser never receives a filesystem path.
+ * `/api/documents/:id/file` route as bytes. The browser never receives a filesystem path.
  */
 export function CitationViewerSheet({ open, onClose, documentId, documentName, initialPage, quote }: Props) {
+  const citedPage = Math.max(1, initialPage || 1);
   const [pageCount, setPageCount] = useState(0);
-  const [pageNumber, setPageNumber] = useState(Math.max(1, initialPage || 1));
+  const [pageNumber, setPageNumber] = useState(citedPage);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -31,8 +32,8 @@ export function CitationViewerSheet({ open, onClose, documentId, documentName, i
   const loadingTaskRef = useRef<any>(null);
 
   useEffect(() => {
-    setPageNumber(Math.max(1, initialPage || 1));
-  }, [initialPage, documentId]);
+    setPageNumber(citedPage);
+  }, [citedPage, documentId]);
 
   // Load the document bytes once per opened document.
   useEffect(() => {
@@ -167,12 +168,23 @@ export function CitationViewerSheet({ open, onClose, documentId, documentName, i
         </span>
       </div>
 
-      {quote && (
+      {quote && pageNumber === citedPage && (
         <div className="mx-5 mt-4 rounded-lg border border-brass-300 bg-brass-50 p-3.5 text-sm text-ink-900">
           <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-ink-700">
-            <Quote className="h-3.5 w-3.5 text-brass-600" aria-hidden="true" /> Cited passage
+            <Quote className="h-3.5 w-3.5 text-brass-600" aria-hidden="true" /> Cited passage · page {citedPage}
           </div>
           <p className="leading-relaxed">{quote}</p>
+        </div>
+      )}
+      {quote && pageNumber !== citedPage && (
+        <div className="mx-5 mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-ink-200 bg-ink-50 px-3.5 py-2.5 text-xs text-ink-600">
+          <span className="flex items-center gap-1.5">
+            <Quote className="h-3.5 w-3.5 text-ink-500" aria-hidden="true" />
+            The cited passage is on page {citedPage}.
+          </span>
+          <Button variant="link" size="sm" className="h-auto px-0 text-xs" onClick={() => setPageNumber(citedPage)}>
+            Go to cited page
+          </Button>
         </div>
       )}
 
