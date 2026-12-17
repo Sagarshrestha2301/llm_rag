@@ -47,7 +47,7 @@ export function AuthShell({ headline, points, children }: AuthShellProps) {
         </div>
 
         <p className="relative text-[13px] text-mist-200">
-          Your documents. Your knowledge. Zero nonsense.
+          Every answer quotes the page it came from.
         </p>
       </aside>
 

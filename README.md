@@ -1,10 +1,8 @@
 # RAGar
 
-> **The Ocean of Intelligence** — *Your documents. Your knowledge. Zero nonsense.*
-
-RAGar is a multi-user document intelligence platform. Upload PDFs, ask questions, and get
-answers that cite the exact page and quote — with every quotation verified by code against
-the user's own document pages, not trusted from the model.
+RAGar is a multi-user document workspace. Upload PDFs, ask questions, and get answers that
+cite the exact page and quotation. Code checks each quotation against the text of the
+cited page; the model never grades its own answer.
 
 Source: <https://github.com/Sagarshrestha2301/llm_rag> (branch `main`). The repository is
 prepared for split frontend (Vercel) / backend deployment but has not been deployed
@@ -29,10 +27,10 @@ MongoDB 7, Redis 7, Qdrant (embedded locally, server in Docker) and Ollama (`qwe
 default) provide storage and local inference; an OpenAI-compatible hosted LLM can be
 configured instead.
 
-Why it is different from a generic "chat with PDF" wrapper:
+Design choices:
 
-- every factual sentence must quote a page, and the quote is verified in code against the
-  page text — not judged by the model;
+- every factual sentence must quote a page, and code checks the quote against the page
+  text instead of trusting the model;
 - workspaces, Qdrant filters, caches and file paths are structurally scoped to the
   authenticated user;
 - explicit failure states (`unverified`, `not_found`) replace confident-sounding guesses;
@@ -191,7 +189,7 @@ cp .env.example .env
 ```
 
 Both API and engine default `STORAGE_ROOT` to `<repo>/storage`. If you override it, use the
-same **absolute** path for API/worker and engine — uploads are written there by the API and
+same **absolute** path for API/worker and engine. Uploads are written there by the API and
 read there by the engine, which rejects paths outside it.
 
 Key variables (`.env.example` documents all of them):
@@ -283,7 +281,7 @@ live smoke scripts need a running stack with a real PDF and model. See
 [`docs/testing-guide.md`](docs/testing-guide.md) for coverage mapping and CI details.
 
 **Evaluation** ([`evaluation/README.md`](evaluation/README.md), dataset `ragar-eval-1`:
-12 synthetic documents, 40 questions — 37 answerable, 3 unanswerable):
+12 synthetic documents, 40 questions, 37 answerable and 3 unanswerable):
 
 | Retriever | Recall@5 | MRR | Context precision@5 | Median latency |
 |---|---|---|---|---|

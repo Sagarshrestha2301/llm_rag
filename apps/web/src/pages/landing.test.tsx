@@ -9,8 +9,7 @@ describe("LandingPage", () => {
     renderAt({ path: "/", element: <LandingPage />, user: null });
 
     expect(screen.getByRole("heading", { level: 1, name: /Ask your PDFs\.\s*Get the page\./ })).toBeInTheDocument();
-    expect(screen.getAllByText("Your documents. Your knowledge. Zero nonsense.").length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/The Ocean of Intelligence/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Private document search with checked page citations.").length).toBeGreaterThan(0);
 
     // The specimen is the repository's own evaluation question, answer and verified quote.
     expect(screen.getByText("What was the 24-hour rainfall depth at Tistung in July 1970?")).toBeInTheDocument();

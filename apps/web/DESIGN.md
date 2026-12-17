@@ -1,13 +1,13 @@
 # RAGar Design System
 
-The interface is built to feel like a working instrument for reading documents, not a generic
-AI landing page. Every screen answers one question: where is the evidence, and can I check it?
+The interface is built as a working instrument for reading documents. Every screen answers
+one question: where is the evidence, and can I check it?
 
 ## Direction
 
 - **Product:** RAGar, a private document workspace that answers questions from your PDFs with
   verified page citations.
-- **Character:** deep, exact, calm.
+- **Character:** calm and exact.
 - **World:** a hydrographer's chart table at night. Ink-dark water, cool chart paper, soundings
   and page rails instead of neon gradients.
 - **Moments:** the landing hero specimen with its page rail, and the citation card that opens the
@@ -17,14 +17,13 @@ AI landing page. Every screen answers one question: where is the evidence, and c
 
 ## Identity
 
-- **Names:** `RAGar` (always this casing), tagline `The Ocean of Intelligence`, slogan
-  `Your documents. Your knowledge. Zero nonsense.`
+- **Names:** `RAGar` (always this casing).
 - **Mark:** two sounding waves with a brass dot (`RagarMark` in `src/components/brand/Brand.tsx`).
   Drawn in `currentColor`; the dot is always `--color-brass-400`.
 - **Lockup:** mark, name and tagline in one unit (`BrandLockup`), used in the landing header and
   footer, auth aside, workspace sidebar and 404 page.
-- **Voice:** plain, specific and grounded in what the product actually does. Short sentences.
-  No exclamation marks, no emoji, no em dashes, no "supercharge", "unleash", "revolutionary".
+- **Voice:** plain, specific and tied to what the product does. Short sentences. No
+  exclamation marks, no emoji, no em dashes, no "supercharge", "unleash", "revolutionary".
 
 ## Color
 
@@ -39,7 +38,7 @@ All tokens live in `@theme` in `src/styles/index.css` (Tailwind v4 generates `bg
 | Abyss | `abyss-500` → `abyss-950` | `#2a6b77` … `#041a20` | Dark fields: landing hero, Zero Nonsense section, auth aside, footer, user message bubbles, 404 |
 | Mist | `mist-50` → `mist-300` | `#e8f3f1` … `#88a5a7` | Text on abyss surfaces |
 | Brass | `brass-50` → `brass-600` | `#fbf6e9` … `#9a7427` | Evidence only: page ticks, cited-passage panels, citation numbers, the mark's dot, active nav dot |
-| Status | `success-*`, `warn-*`, `danger-*` | see `index.css` | Verified / pending / failure states, always paired with a label or icon |
+| Status | `success-*`, `warn-*`, `danger-*` | see `index.css` | Matched quotation / preparing / failure states, always paired with a label or icon |
 
 Rules:
 
@@ -94,8 +93,9 @@ Rules:
   `ink-100` block, no shimmer. `EmptyState` invites the next action.
 - **Field** (`src/components/ui/field.tsx`): 44px tall on mobile (16px text so iOS does not
   zoom), 40px on desktop; `ink-400` border (3:1), `tide-600` focus ring, `danger-700` errors.
-- **Sheet** (`src/components/ui/sheet.tsx`): modal dialog with scrim, Escape to close, focus
-  moved into the panel, `ink-950/50` scrim.
+- **Sheet** (`src/components/ui/sheet.tsx`): modal dialog with scrim, focus trapped inside
+  the panel, page scroll locked, Escape to close, focus returned to the trigger on close,
+  `ink-950/50` scrim. Mobile navigation drawers use the same `useDialogFocus` hook.
 - **Icons:** Lucide at 14–20px, stroke inherited, always `aria-hidden` next to a text label or
   paired with an explicit `aria-label` when used alone.
 
@@ -112,13 +112,18 @@ Rules:
   slide-in drawer.
 - **Dashboard**: a single ledger strip for counts instead of five equal icon cards, recent
   documents and conversations in an asymmetric 7/5 grid, usage in a quiet footer strip.
-- **Documents**: a row per file with status badge, size, pages/chunks and actions; upload panel
-  with a dashed drop zone and per-file progress.
+- **Documents**: a row per file with a plain-language status badge (`Ready`, `Preparing`,
+  `Queued`, `Failed`), size, pages/chunks and actions; upload panel with a dashed drop zone
+  and per-file progress. Internal queue states are not shown to users.
 - **Chat**: conversation sidebar, answer bubbles on white with the RAGar mark, user bubbles on
-  abyss, verification badge under each answer, citation cards with the brass page tick, composer
-  anchored at the bottom. Refusals render as a normal answer with a warning badge.
+  abyss, quotation badge under each answer (`Quotations matched to page` or `Quotation not
+  confirmed`), citation cards with the brass page tick, composer anchored at the bottom.
+  Streaming text is a dashed draft bubble with a "Checking each quotation against the page"
+  note and is replaced by the saved answer when verification finishes; a retry from the engine
+  resets the draft. Refusals render as a normal answer with a warning badge.
 - **PDF viewer**: slide-over sheet with toolbar, monospaced page indicator, brass "Cited
-  passage" panel and the rendered page on a hairline border.
+  passage" panel on the cited page (navigating away replaces it with a "Go to cited page"
+  control) and the rendered page on a hairline border.
 - **Settings / Admin**: the same hairline-ledger panels as the dashboard for usage and totals.
 
 ## Accessibility

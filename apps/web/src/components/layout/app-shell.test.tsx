@@ -30,7 +30,6 @@ describe("AppShell", () => {
 
     expect(screen.getByText("Documents screen")).toBeInTheDocument();
     expect(screen.getAllByText("RAGar").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("The Ocean of Intelligence").length).toBeGreaterThan(0);
     expect(screen.getByText("Alice")).toBeInTheDocument();
     expect(screen.getByText("alice@example.com")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Sign out/ })).toBeInTheDocument();

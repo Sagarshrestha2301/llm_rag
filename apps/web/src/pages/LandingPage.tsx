@@ -221,10 +221,7 @@ export function LandingPage() {
               <span className="block">Ask your PDFs.</span>
               <span className="block">Get the page.</span>
             </h1>
-            <p className="mt-6 text-[17px] font-medium text-tide-200">
-              Your documents. Your knowledge. Zero nonsense.
-            </p>
-            <p className="mt-4 max-w-[35rem] text-[17px] leading-relaxed text-mist-100 sm:text-lg">
+            <p className="mt-6 max-w-[35rem] text-[17px] leading-relaxed text-mist-100 sm:text-lg">
               RAGar reads your documents, finds the passages that answer the question, and quotes them
               with the page number attached.
             </p>
@@ -486,7 +483,7 @@ export function LandingPage() {
             <div>
               <BrandLockup surface="dark" />
               <p className="mt-5 max-w-sm text-[15px] leading-relaxed text-mist-200">
-                Your documents. Your knowledge. Zero nonsense.
+                Ask questions about your PDFs and get answers that quote the page.
               </p>
             </div>
             <nav aria-label="Footer" className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-mist-100">
@@ -511,7 +508,7 @@ export function LandingPage() {
             </p>
           </div>
           <div className="border-t border-abyss-700 py-6 text-[13px] text-mist-200">
-            The Ocean of Intelligence
+            Private document search with checked page citations.
           </div>
         </div>
       </footer>

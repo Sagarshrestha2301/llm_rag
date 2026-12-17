@@ -30,17 +30,15 @@ interface BrandLockupProps {
   to?: string;
   onClick?: () => void;
   surface?: "light" | "dark";
-  showTagline?: boolean;
   size?: "md" | "sm";
   className?: string;
 }
 
-/** Mark, name and tagline in one lockup. RAGar is always written with that casing. */
+/** Mark and name in one lockup. RAGar is always written with that casing. */
 export function BrandLockup({
   to,
   onClick,
   surface = "light",
-  showTagline = true,
   size = "md",
   className,
 }: BrandLockupProps) {
@@ -58,26 +56,14 @@ export function BrandLockup({
       >
         <RagarMark className={size === "md" ? "h-5 w-5" : "h-[18px] w-[18px]"} />
       </span>
-      <span className="flex min-w-0 flex-col leading-none">
-        <span
-          className={cn(
-            "font-semibold tracking-[-0.02em]",
-            size === "md" ? "text-[19px]" : "text-base",
-            dark ? "text-ink-50" : "text-ink-950",
-          )}
-        >
-          RAGar
-        </span>
-        {showTagline && (
-          <span
-            className={cn(
-              "mt-1 truncate text-[11px] font-medium tracking-[0.01em]",
-              dark ? "text-mist-200" : "text-ink-500",
-            )}
-          >
-            The Ocean of Intelligence
-          </span>
+      <span
+        className={cn(
+          "font-semibold tracking-[-0.02em]",
+          size === "md" ? "text-[19px]" : "text-base",
+          dark ? "text-ink-50" : "text-ink-950",
         )}
+      >
+        RAGar
       </span>
     </>
   );
