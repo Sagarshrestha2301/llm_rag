@@ -4,6 +4,7 @@ import { Button } from "../../components/ui/button";
 import { Alert } from "../../components/ui/card";
 import { Sheet } from "../../components/ui/sheet";
 import { apiUrl, errorMessage } from "../../lib/api";
+import { findQuoteHighlights, type HighlightRect, type PdfTextItem } from "./highlight";
 import { loadPdfJs, PDF_WASM_URL } from "./pdfjs";
 
 interface Props {
@@ -25,7 +26,9 @@ export function CitationViewerSheet({ open, onClose, documentId, documentName, i
   const [pageNumber, setPageNumber] = useState(citedPage);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [highlights, setHighlights] = useState<HighlightRect[]>([]);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const viewerRef = useRef<HTMLDivElement | null>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const docRef = useRef<any>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -92,6 +95,7 @@ export function CitationViewerSheet({ open, onClose, documentId, documentName, i
       return;
     }
     let cancelled = false;
+    setHighlights([]);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let renderTask: any = null;
     (async () => {
@@ -100,7 +104,7 @@ export function CitationViewerSheet({ open, onClose, documentId, documentName, i
         if (cancelled || !canvasRef.current) {
           return;
         }
-        const containerWidth = canvasRef.current.parentElement?.clientWidth ?? 720;
+        const containerWidth = viewerRef.current?.clientWidth ?? 720;
         const base = pdfPage.getViewport({ scale: 1 });
         const scale = Math.min(2, Math.max(0.8, (containerWidth - 32) / base.width));
         const viewport = pdfPage.getViewport({ scale });
@@ -117,6 +121,21 @@ export function CitationViewerSheet({ open, onClose, documentId, documentName, i
         context.setTransform(ratio, 0, 0, ratio, 0, 0);
         renderTask = pdfPage.render({ canvas, canvasContext: context, viewport });
         await renderTask.promise;
+        if (cancelled || pageNumber !== citedPage || !quote) {
+          return;
+        }
+        try {
+          const content = await pdfPage.getTextContent();
+          if (!cancelled) {
+            setHighlights(
+              findQuoteHighlights(content.items as PdfTextItem[], viewport, quote),
+            );
+          }
+        } catch {
+          if (!cancelled) {
+            setHighlights([]);
+          }
+        }
       } catch (renderError) {
         if (!cancelled && (renderError as { name?: string }).name !== "RenderingCancelledException") {
           setError(errorMessage(renderError));
@@ -127,7 +146,7 @@ export function CitationViewerSheet({ open, onClose, documentId, documentName, i
       cancelled = true;
       renderTask?.cancel?.();
     };
-  }, [loading, error, pageNumber, pageCount]);
+  }, [loading, error, pageNumber, pageCount, quote, citedPage]);
 
   return (
     <Sheet
@@ -188,7 +207,7 @@ export function CitationViewerSheet({ open, onClose, documentId, documentName, i
         </div>
       )}
 
-      <div className="flex flex-col items-center gap-3 p-5">
+      <div ref={viewerRef} className="flex flex-col items-center gap-3 p-5">
         {loading && (
           <div role="status" className="flex flex-col items-center gap-3 py-16 text-sm text-ink-500">
             <div
@@ -205,11 +224,29 @@ export function CitationViewerSheet({ open, onClose, documentId, documentName, i
             </div>
           </Alert>
         )}
-        <canvas
-          ref={canvasRef}
-          className={loading || error ? "hidden" : "max-w-full rounded-lg border border-ink-200"}
-          aria-label={`${documentName} page ${pageNumber}`}
-        />
+        <div className="relative">
+          <canvas
+            ref={canvasRef}
+            className={loading || error ? "hidden" : "max-w-full rounded-lg border border-ink-200"}
+            aria-label={`${documentName} page ${pageNumber}`}
+          />
+          {!loading &&
+            !error &&
+            highlights.map((rect, index) => (
+              <div
+                key={index}
+                data-testid="pdf-quote-highlight"
+                aria-hidden="true"
+                className="pointer-events-none absolute rounded-[2px] bg-brass-300 opacity-70 mix-blend-multiply"
+                style={{
+                  left: `${rect.left}px`,
+                  top: `${rect.top}px`,
+                  width: `${rect.width}px`,
+                  height: `${rect.height}px`,
+                }}
+              />
+            ))}
+        </div>
       </div>
     </Sheet>
   );
