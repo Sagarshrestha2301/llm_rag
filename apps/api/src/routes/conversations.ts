@@ -142,6 +142,8 @@ conversationsRouter.post(
         (event) => {
           if (event.event === "token") {
             send("token", { text: event.text });
+          } else if (event.event === "reset") {
+            send("reset", {});
           } else if (event.event === "done") {
             state.final = event.payload;
           } else if (event.event === "error") {

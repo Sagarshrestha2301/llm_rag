@@ -7,6 +7,7 @@ import { Button, buttonVariants } from "../../components/ui/button";
 import { Alert, Badge, EmptyState, Skeleton } from "../../components/ui/card";
 import { Sheet } from "../../components/ui/sheet";
 import { errorMessage } from "../../lib/api";
+import { useDialogFocus } from "../../lib/useDialogFocus";
 import { streamChat } from "../../lib/stream";
 import type { Message } from "../../types";
 import { useDocuments } from "../documents/api";
@@ -123,6 +124,8 @@ export function ChatPage() {
   const [newChatDocIds, setNewChatDocIds] = useState<string[]>([]);
   const [pending, setPending] = useState<PendingTurn | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const mobileSidebarRef = useRef<HTMLDivElement | null>(null);
+  useDialogFocus(mobileSidebar, mobileSidebarRef, () => setMobileSidebar(false));
   const pendingRef = useRef(false);
   const timersRef = useRef<number[]>([]);
   const autoSentRef = useRef<string | null>(null);
@@ -183,6 +186,9 @@ export function ChatPage() {
           {
             onToken: (text) => {
               setPending((current) => (current ? { ...current, text: current.text + text } : current));
+            },
+            onReset: () => {
+              setPending((current) => (current ? { ...current, text: "" } : current));
             },
             onDone: (payload) => {
               settled = true;
@@ -315,7 +321,14 @@ export function ChatPage() {
       </aside>
 
       {mobileSidebar && (
-        <div className="fixed inset-0 z-40 flex md:hidden">
+        <div
+          ref={mobileSidebarRef}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Conversations"
+          className="fixed inset-0 z-40 flex focus:outline-none md:hidden"
+        >
           <button
             type="button"
             aria-label="Close conversation list"
@@ -343,6 +356,7 @@ export function ChatPage() {
               className="md:hidden"
               onClick={() => setMobileSidebar(true)}
               aria-label="Open conversations"
+              aria-haspopup="dialog"
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
             </Button>
@@ -469,7 +483,11 @@ export function ChatPage() {
                       </div>
                     )}
                     {pending.text && (
-                      <div className="rounded-2xl rounded-tl-md border border-ink-200 bg-white px-4 py-3 text-[15px] leading-relaxed text-ink-900">
+                      <div
+                        className={`rounded-2xl rounded-tl-md bg-white px-4 py-3 text-[15px] leading-relaxed text-ink-900 ${
+                          pending.streaming ? "border border-dashed border-ink-300" : "border border-ink-200"
+                        }`}
+                      >
                         <p className="whitespace-pre-wrap break-words">
                           {pending.text}
                           {pending.streaming && (
@@ -480,6 +498,12 @@ export function ChatPage() {
                           )}
                         </p>
                       </div>
+                    )}
+                    {pending.streaming && pending.text && (
+                      <p role="status" className="flex items-center gap-1.5 text-xs text-ink-500">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-tide-600" aria-hidden="true" />
+                        Draft answer. Checking each quotation against the page…
+                      </p>
                     )}
                     {pending.error && (
                       <Alert>

@@ -145,6 +145,9 @@ def chat_stream(payload: ChatRequest,
     def on_token(text: str) -> None:
         events.put(("token", text))
 
+    def on_reset() -> None:
+        events.put(("reset", None))
+
     def work() -> None:
         try:
             record = answer_question(
@@ -152,6 +155,7 @@ def chat_stream(payload: ChatRequest,
                 history=[message.model_dump() for message in payload.history],
                 use_cache=payload.use_cache,
                 on_token=on_token,
+                on_reset=on_reset,
             )
             events.put(("done", record))
         except Exception as exc:  # noqa: BLE001 - the client must see the failure
@@ -170,6 +174,8 @@ def chat_stream(payload: ChatRequest,
                 break
             if kind == "token":
                 yield json.dumps({"event": "token", "text": value}) + "\n"
+            elif kind == "reset":
+                yield json.dumps({"event": "reset"}) + "\n"
             elif kind == "done":
                 yield json.dumps({"event": "done", "payload": value}) + "\n"
             else:

@@ -107,7 +107,7 @@ def _record(question: str, settings: Settings, **fields) -> dict:
 
 def answer(deps: AnswerDeps, workspace: Workspace, question: str, *,
            history: list[dict] | None = None, use_cache: bool = True,
-           on_token=None) -> dict:
+           on_token=None, on_reset=None) -> dict:
     settings = deps.settings
     started = time.perf_counter()
     marks: dict[str, float] = {}
@@ -238,6 +238,8 @@ def answer(deps: AnswerDeps, workspace: Workspace, question: str, *,
         retry_messages, retry_dropped = _retry_messages(
             messages, result.text, verdict["problems"], result.usage, settings)
         mark = time.perf_counter()
+        if on_reset is not None:
+            on_reset()
         try:
             retry = (deps.provider.stream(retry_messages, on_token)
                      if on_token is not None else deps.provider.chat(retry_messages))

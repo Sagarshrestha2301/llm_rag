@@ -72,6 +72,31 @@ describe("streamChat", () => {
     expect(done).toEqual(finalPayload);
   });
 
+  it("signals a retry with onReset so stale draft text can be cleared", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        sse([
+          { event: "start", data: { conversationId: "c1" } },
+          { event: "token", data: { text: "First attempt " } },
+          { event: "reset", data: {} },
+          { event: "token", data: { text: "Second attempt." } },
+        ]),
+      ),
+    );
+    let text = "";
+    const resets: string[] = [];
+    await streamChat("c1", "q", {
+      onToken: (piece) => (text += piece),
+      onReset: () => {
+        resets.push(text);
+        text = "";
+      },
+    });
+    expect(resets).toEqual(["First attempt "]);
+    expect(text).toBe("Second attempt.");
+  });
+
   it("surfaces a stream error frame through onError", async () => {
     vi.stubGlobal(
       "fetch",

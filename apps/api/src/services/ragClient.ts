@@ -146,6 +146,7 @@ export function chat(input: {
 export type RagStreamEvent =
   | { event: "start" }
   | { event: "token"; text: string }
+  | { event: "reset" }
   | { event: "done"; payload: RagAnswer }
   | { event: "error"; message: string };
 

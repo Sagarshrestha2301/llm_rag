@@ -91,8 +91,8 @@ describe("ChatPage", () => {
     renderChat("/chat/c1");
 
     expect(await screen.findByText("The 24-hour rainfall depth at Tistung was 540 mm [1].")).toBeInTheDocument();
-    expect(screen.getByText("Citations verified")).toBeInTheDocument();
-    expect(screen.getByText("Verified")).toBeInTheDocument();
+    expect(screen.getByText("Quotations matched to page")).toBeInTheDocument();
+    expect(screen.getByText("Quote found on page")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /Open flood.pdf page 2 in PDF viewer/ }));
 
@@ -130,8 +130,8 @@ describe("ChatPage", () => {
     });
     renderChat("/chat/c1");
 
-    expect(await screen.findByText("Citation check failed")).toBeInTheDocument();
-    expect(screen.getByText("Unverified")).toBeInTheDocument();
+    expect(await screen.findByText("Quotation not confirmed")).toBeInTheDocument();
+    expect(screen.getByText("Quote not confirmed")).toBeInTheDocument();
     expect(screen.getByText("Source could not be resolved")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /in PDF viewer/ })).not.toBeInTheDocument();
   });
@@ -178,7 +178,7 @@ describe("ChatPage", () => {
     expect(streamCall?.headers.get("X-CSRF-Token")).toBe("csrf-stream");
     expect(streamCall?.body).toEqual({ question: "What was the 24-hour rainfall depth at Tistung?" });
 
-    expect(await screen.findByText("Citations verified")).toBeInTheDocument();
+    expect(await screen.findByText("Quotations matched to page")).toBeInTheDocument();
     expect(screen.getByText("Page 2")).toBeInTheDocument();
   });
 

@@ -4,6 +4,8 @@ import type { SendMessageResponse } from "../types";
 export interface StreamHandlers {
   onStart?: (payload: { conversationId: string }) => void;
   onToken?: (text: string) => void;
+  /** The model is retrying after a failed verification; draft text before this point is stale. */
+  onReset?: () => void;
   onDone?: (payload: SendMessageResponse) => void;
   onError?: (message: string) => void;
 }
@@ -86,6 +88,8 @@ function dispatch(events: SseEvent[], handlers: StreamHandlers): void {
       handlers.onStart?.(data as { conversationId: string });
     } else if (item.event === "token") {
       handlers.onToken?.((data as { text?: string }).text ?? "");
+    } else if (item.event === "reset") {
+      handlers.onReset?.();
     } else if (item.event === "done") {
       handlers.onDone?.(data as SendMessageResponse);
     } else if (item.event === "error") {
