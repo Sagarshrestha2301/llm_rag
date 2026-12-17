@@ -4,7 +4,7 @@ import { Button } from "../../components/ui/button";
 import { Alert } from "../../components/ui/card";
 import { Sheet } from "../../components/ui/sheet";
 import { apiUrl, errorMessage } from "../../lib/api";
-import { loadPdfJs } from "./pdfjs";
+import { loadPdfJs, PDF_WASM_URL } from "./pdfjs";
 
 interface Props {
   open: boolean;
@@ -59,7 +59,7 @@ export function CitationViewerSheet({ open, onClose, documentId, documentName, i
         }
         const bytes = new Uint8Array(await response.arrayBuffer());
         const pdfjs = await loadPdfJs();
-        const task = pdfjs.getDocument({ data: bytes });
+        const task = pdfjs.getDocument({ data: bytes, wasmUrl: PDF_WASM_URL });
         loadingTaskRef.current = task;
         const doc = await task.promise;
         if (cancelled) {
