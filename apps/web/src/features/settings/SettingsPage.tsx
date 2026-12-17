@@ -13,7 +13,7 @@ import {
   CardTitle,
   Skeleton,
 } from "../../components/ui/card";
-import { FieldError, Input, Label } from "../../components/ui/field";
+import { FieldError, Label, PasswordInput } from "../../components/ui/field";
 import { apiRequest, errorMessage } from "../../lib/api";
 import { formatRelativeTime } from "../../lib/utils";
 import type { UsageResponse } from "../../types";
@@ -103,42 +103,27 @@ export function SettingsPage() {
         <Card>
           <CardHeader>
             <CardTitle>Usage</CardTitle>
-            <CardDescription>Requests and tokens recorded for your account.</CardDescription>
+            <CardDescription>Questions asked and recent activity on your account.</CardDescription>
           </CardHeader>
           <CardContent>
             {usageQuery.isPending && <Skeleton className="h-24 w-full" />}
             {usageQuery.isError && <Alert>{errorMessage(usageQuery.error)}</Alert>}
             {usageQuery.isSuccess && (
               <div className="space-y-5">
-                <div className="grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-ink-200 bg-ink-200">
-                  <div className="bg-white px-3 py-3">
-                    <p className="text-xs text-ink-600">Requests</p>
-                    <p className="mt-1 text-lg font-semibold tabular-nums text-ink-950">
-                      {usageQuery.data.usage.requests}
-                    </p>
-                  </div>
-                  <div className="bg-white px-3 py-3">
-                    <p className="text-xs text-ink-600">Prompt tokens</p>
-                    <p className="mt-1 text-lg font-semibold tabular-nums text-ink-950">
-                      {usageQuery.data.usage.promptTokens.toLocaleString()}
-                    </p>
-                  </div>
-                  <div className="bg-white px-3 py-3">
-                    <p className="text-xs text-ink-600">Completion tokens</p>
-                    <p className="mt-1 text-lg font-semibold tabular-nums text-ink-950">
-                      {usageQuery.data.usage.completionTokens.toLocaleString()}
-                    </p>
-                  </div>
+                <div>
+                  <p className="text-xs text-ink-600">Questions asked</p>
+                  <p className="mt-1 text-2xl font-semibold tabular-nums text-ink-950">
+                    {usageQuery.data.usage.requests}
+                  </p>
                 </div>
                 {usageQuery.data.recent.length > 0 && (
-                  <ul className="divide-y divide-ink-100" aria-label="Recent usage">
+                  <ul className="divide-y divide-ink-100" aria-label="Recent activity">
                     {usageQuery.data.recent.slice(0, 5).map((record) => (
                       <li key={record.id} className="flex items-center justify-between gap-3 py-2.5 text-xs">
                         <span className="text-ink-700">
-                          {record.kind} {record.model ? `· ${record.model}` : ""}
+                          {record.kind === "chat" ? "Question" : record.kind}
                         </span>
-                        <span className="text-ink-500 tabular-nums">
-                          {record.promptTokens + record.completionTokens} tokens ·{" "}
+                        <span className="text-ink-500">
                           {formatRelativeTime(record.createdAt)}
                         </span>
                       </li>
@@ -171,9 +156,8 @@ export function SettingsPage() {
             <div className="max-w-sm space-y-3">
               <div>
                 <Label htmlFor="delete-password">Confirm your password</Label>
-                <Input
+                <PasswordInput
                   id="delete-password"
-                  type="password"
                   autoComplete="current-password"
                   value={password}
                   onChange={(event) => {

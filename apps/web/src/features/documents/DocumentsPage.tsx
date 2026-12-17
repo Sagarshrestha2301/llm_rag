@@ -155,7 +155,7 @@ export function DocumentsPage() {
 
       {documents.some((doc) => doc.status === "pending" || doc.status === "processing") && (
         <p className="flex items-center gap-2 text-xs text-ink-500">
-          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> Processing status refreshes automatically.
+          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> Preparing your document so you can search and ask questions. Status refreshes automatically.
         </p>
       )}
 

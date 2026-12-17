@@ -198,7 +198,7 @@ describe("UploadPanel", () => {
     const file = new File(["%PDF-1.4 fake"], "report.pdf", { type: "application/pdf" });
     fireEvent.change(input, { target: { files: [file] } });
 
-    expect(await screen.findByText("Uploaded. Processing queued.")).toBeInTheDocument();
+    expect(await screen.findByText("Uploaded. Preparing the document for search.")).toBeInTheDocument();
     const xhr = FakeXhr.instances[0];
     expect(xhr?.url).toContain("/api/documents");
     expect(xhr?.headers["X-CSRF-Token"]).toBe("csrf-upload");

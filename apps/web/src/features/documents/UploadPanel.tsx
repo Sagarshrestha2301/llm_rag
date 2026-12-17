@@ -161,7 +161,7 @@ export function UploadPanel({ onUploaded }: { onUploaded?: () => void }) {
                 )}
                 {item.state === "done" && (
                   <span className="flex items-center gap-1.5 text-xs font-medium text-success-700">
-                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> Uploaded. Processing queued.
+                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> Uploaded. Preparing the document for search.
                   </span>
                 )}
                 {item.state === "error" && (

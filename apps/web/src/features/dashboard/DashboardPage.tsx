@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Database, FolderOpen, MessageSquare, Plus, Upload } from "lucide-react";
+import { ArrowRight, FolderOpen, MessageSquare, Plus, Upload } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Button, buttonVariants } from "../../components/ui/button";
+import { buttonVariants } from "../../components/ui/button";
 import { Alert, Card, CardContent, CardHeader, CardTitle, EmptyState, Skeleton } from "../../components/ui/card";
 import { apiRequest, errorMessage } from "../../lib/api";
 import { formatBytes, formatRelativeTime } from "../../lib/utils";
@@ -96,13 +96,13 @@ export function DashboardPage() {
       <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-ink-200 bg-ink-200 sm:grid-cols-3 lg:grid-cols-5">
         <LedgerCell label="Documents" value={documents.length} />
         <LedgerCell label="Ready" value={ready} tone="accent" />
-        <LedgerCell label="Processing" value={processing} tone="accent" />
+        <LedgerCell label="Preparing" value={processing} tone="accent" />
         <LedgerCell label="Failed" value={failed} tone="danger" />
         <LedgerCell
           className="col-span-2 lg:col-span-1"
           label="Storage used"
           value={formatBytes(storage)}
-          sub={`${usageQuery.data?.usage.requests ?? 0} chat requests`}
+          sub={usageQuery.data ? `${usageQuery.data.usage.requests} chat requests` : undefined}
         />
       </div>
 
@@ -192,34 +192,6 @@ export function DashboardPage() {
         </Card>
       </div>
 
-      <Card>
-        <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-ink-950">
-            <Database className="h-4 w-4 text-ink-400" aria-hidden="true" /> System status
-          </div>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => void usageQuery.refetch()}
-            aria-label="Refresh usage"
-          >
-            Refresh
-          </Button>
-        </div>
-        <div className="border-t border-ink-100 px-6 py-4 text-sm text-ink-700">
-          {usageQuery.isError ? (
-            <span className="text-danger-700">{errorMessage(usageQuery.error)}</span>
-          ) : usageQuery.data ? (
-            <div className="flex flex-wrap gap-x-8 gap-y-1 tabular-nums">
-              <span>Requests: {usageQuery.data.usage.requests}</span>
-              <span>Prompt tokens: {usageQuery.data.usage.promptTokens.toLocaleString()}</span>
-              <span>Completion tokens: {usageQuery.data.usage.completionTokens.toLocaleString()}</span>
-            </div>
-          ) : (
-            <Skeleton className="h-5 w-64" />
-          )}
-        </div>
-      </Card>
     </div>
   );
 }

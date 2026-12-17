@@ -67,13 +67,13 @@ describe("DashboardPage", () => {
     expect(await screen.findByText("Dashboard")).toBeInTheDocument();
     expect(screen.getByText("flood.pdf")).toBeInTheDocument();
     expect(screen.getByText("Flood damage summary")).toBeInTheDocument();
-    expect(screen.getByText("Requests: 7")).toBeInTheDocument();
-    expect(screen.getByText("Prompt tokens: 1,234")).toBeInTheDocument();
+    expect(screen.getByText("7 chat requests")).toBeInTheDocument();
+    expect(screen.queryByText(/Prompt tokens/)).not.toBeInTheDocument();
 
     const stat = (label: string) => document.querySelector(`[data-stat="${label}"]`)?.textContent;
     expect(stat("Documents")).toContain("3");
     expect(stat("Ready")).toContain("1");
-    expect(stat("Processing")).toContain("1");
+    expect(stat("Preparing")).toContain("1");
     expect(stat("Failed")).toContain("1");
   });
 

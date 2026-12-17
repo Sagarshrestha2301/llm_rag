@@ -28,8 +28,9 @@ describe("SettingsPage", () => {
 
     expect(await screen.findByText("Alice")).toBeInTheDocument();
     expect(screen.getByText("alice@example.com")).toBeInTheDocument();
-    expect(await screen.findByText("chat · qwen3.5:4b")).toBeInTheDocument();
-    expect(screen.getByText("110 tokens · just now")).toBeInTheDocument();
+    expect(await screen.findByText("Questions asked")).toBeInTheDocument();
+    expect(await screen.findByText("Question")).toBeInTheDocument();
+    expect(screen.getByText("just now")).toBeInTheDocument();
   });
 
   it("requires the current password before deleting the account", async () => {

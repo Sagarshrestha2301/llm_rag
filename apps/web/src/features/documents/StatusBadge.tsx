@@ -19,14 +19,17 @@ export function StatusBadge({ status }: { status: DocumentStatus | string }) {
   }
   if (status === "processing") {
     return (
-      <Badge tone="accent">
-        <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" /> Processing
+      <Badge
+        tone="accent"
+        title="Preparing your document so you can search and ask questions."
+      >
+        <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" /> Preparing
       </Badge>
     );
   }
   return (
-    <Badge tone="warning">
-      <Clock className="h-3 w-3" aria-hidden="true" /> Pending
+    <Badge tone="warning" title="Waiting for the preparation step to start.">
+      <Clock className="h-3 w-3" aria-hidden="true" /> Queued
     </Badge>
   );
 }
