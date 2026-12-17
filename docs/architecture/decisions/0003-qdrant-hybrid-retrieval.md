@@ -6,7 +6,7 @@ Status: accepted (2026-12-16)
 
 The source used LanceDB with one embedded table and documented that its hybrid fusion did
 not beat page-level BM25 on the 97-document Nepal corpus (best fused 23/26 vs baseline
-25/26; MRR 0.500 vs 0.885). That is a measured result on *that* corpus, not a law. The
+25/26; MRR 0.500 vs 0.885). That result holds on that 97-document corpus only. The
 product needs a store that supports filtering by payload across users and documents.
 
 ## Decision
@@ -29,6 +29,6 @@ evaluation on this product's data shows a gain.
 - The default BM25 gate floor is `0`. The source's floor of 15 was calibrated for a large
   corpus; on a one-document workspace a perfect match scores around 2, and the floor
   refused a correct answer during the first real smoke run. Any non-zero floor must be
-  measured per deployment, and verification — not the floor — is the safety net.
+  measured per deployment, and verification is the safety net.
 - The old measured result is recorded as historical context, not as a claim about this
   system. `evaluation/` produces the numbers for this one.

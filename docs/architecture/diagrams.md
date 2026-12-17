@@ -165,7 +165,7 @@ sequenceDiagram
 
 Citation verification is independent of the model: `verification/verify.py` checks the
 quoted text against the cited page after whitespace normalisation, using a page reader
-injected for the authenticated workspace — never a global corpus.
+injected for the authenticated workspace, never a global corpus.
 
 ## 5. Tenant model
 

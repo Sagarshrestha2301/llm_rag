@@ -44,7 +44,7 @@ export async function readError(response: Response): Promise<ApiError> {
   try {
     envelope = (await response.json()) as ErrorEnvelope;
   } catch {
-    // non-JSON error body (proxy, gateway) — keep status text
+    // non-JSON error body (proxy, gateway): keep the status text
   }
   const code = envelope.error?.code ?? "request_failed";
   let message = envelope.error?.message ?? response.statusText ?? "Request failed";

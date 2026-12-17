@@ -243,7 +243,7 @@ Backup guidance (managed):
 - MongoDB Atlas: enable continuous backups / scheduled snapshots.
 - Qdrant Cloud: enable snapshots; for self-hosted Qdrant, schedule snapshot API calls.
 - `RAG_DATA_DIR` (workspace pages/chunks/cache) and `STORAGE_ROOT` (original PDFs) must
-  be backed up together with MongoDB and Qdrant — citations reference page numbers stored
+  be backed up together with MongoDB and Qdrant. Citations reference page numbers stored
   in the workspace files, and vectors reference chunk ids stored there too.
 - Keep at least one restore drill; see [Data, backups and restores](#5-data-backups-and-restores)
   for the Compose volume mapping.

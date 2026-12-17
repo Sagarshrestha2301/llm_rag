@@ -92,13 +92,13 @@ The full run took 348.9 s, almost all of it waiting on the local model.
 
 ## How to read these numbers
 
-Honest reading, in order of importance:
+How to read these numbers:
 
 1. **The answer metrics do not discriminate.** A 4B model with a strict quote verifier
    and a retry loop solves every question in this dataset, and refuses all three
-   unanswerable ones. That is a useful regression baseline — a future change that drops
-   citation accuracy below 1.0 is a real defect — but it is not evidence that the system
-   answers arbitrary documents correctly. The dataset is too small and the questions too
+   unanswerable ones. A drop in citation accuracy below 1.0 would be a real regression.
+   High scores here are not evidence that the system answers arbitrary documents
+   correctly. The dataset is too small and the questions too
    literal for that claim. It also hides a real failure mode: the answer to q24 blends the
    1970 and 2008 flood relief efforts. Every quotation in it verifies, so citation
    accuracy stays at 1.0, but the composite sentence is historically muddled. Exact-quote
@@ -118,9 +118,9 @@ Honest reading, in order of importance:
    (BM25 milliseconds, dense tens of milliseconds, cross-encoder hundreds, 4B model
    seconds) and nothing finer.
 
-These results are consistent with the earlier single-tenant prototype's finding on a
-97-document corpus that hybrid fusion did not beat page-level BM25. They are not that
-result and must not be quoted as it.
+These results agree with the earlier single-tenant prototype, which found on a
+97-document corpus that hybrid fusion did not beat page-level BM25. This run used a
+different, 12-document corpus, so do not quote its numbers as the prototype's.
 
 ## Limitations
 

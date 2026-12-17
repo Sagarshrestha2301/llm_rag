@@ -1,7 +1,6 @@
 # Known limitations and future improvements
 
-Honest inventory of what RAGar does not do, what was not verified, and what would
-come next. Every item here is a deliberate statement, not a hidden defect.
+What RAGar does not do, what was not verified, and what would come next.
 
 ## 1. Product and input coverage
 

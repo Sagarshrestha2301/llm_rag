@@ -77,7 +77,7 @@ question
 
 Configuration (top-k, candidate depth, RRF weights, rerank on/off, min score) comes from
 environment variables; defaults are recorded in `.env.example` and are not claimed to be
-optimal — the evaluation runner measures them.
+optimal. The evaluation runner measures them.
 
 ## Ingestion
 

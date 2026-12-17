@@ -65,7 +65,7 @@ the API additionally validates secrets and `COOKIE_SECURE=true` at startup
 
 Embeddings: `EMBEDDING_PROVIDER=sentence-transformers` (default, semantic, needs the model
 on disk or reachable on Hugging Face), `ollama` (HTTP embedding model), or `hashing`
-(deterministic, non-semantic — tests/dev only). The tests always use `hashing`.
+(deterministic, non-semantic; tests and dev only). The tests always use `hashing`.
 
 ## 4. Run the stack locally
 
@@ -116,8 +116,8 @@ cd apps\api
 npm run worker    # tsx src/worker.ts
 ```
 
-With `QUEUE_DRIVER=inline` the API processes jobs in-process right after upload — no
-worker or Redis needed, suitable for tests and quick UI work.
+With `QUEUE_DRIVER=inline` the API processes jobs in-process right after upload, so no
+worker or Redis is needed. This suits tests and quick UI work.
 
 ### 4.4 Web frontend
 
@@ -258,5 +258,5 @@ secrets, `docker compose up -d --build`.
 
 Keep commits focused and reviewable. Keep `.env`, `storage/`,
 `services/rag-engine/data/`, `evaluation/.work/`, `models/` and `node_modules/` out of
-git — `.gitignore` already covers them. Do not push without the owner's explicit
+git; `.gitignore` already covers them. Do not push without the owner's explicit
 authorization.

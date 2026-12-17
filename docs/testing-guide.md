@@ -97,7 +97,7 @@ npm test
 | `lib/stream.test.ts` | SSE parser: chunk splitting, event boundaries, error events |
 
 API calls are mocked with `vi.mock` / fetch stubs. Frontend tests prove UI behaviour, not
-tenant isolation — that is covered by API, engine and live smoke tests.
+tenant isolation. Tenant isolation is covered by API, engine and live smoke tests.
 
 ## 4. Live smoke scripts
 
@@ -147,9 +147,9 @@ asynchronously, exactly as in production.
 With the stack running (Compose or local dev):
 
 1. Register, land on the dashboard.
-2. Upload a PDF; watch `Pending → Processing → Ready` with page/chunk counts.
+2. Upload a PDF; watch `Queued → Preparing → Ready` with page/chunk counts.
 3. Ask a question answerable from the PDF; confirm a streamed answer with a
-   "Citations verified" badge and a page number.
+   "Quotations matched to page" badge and a page number.
 4. Open the citation; PDF.js opens on the right page and highlights the quote.
 5. Reload or navigate away and back; the conversation and citations persist.
 6. Sign out, sign in again; data is still there.

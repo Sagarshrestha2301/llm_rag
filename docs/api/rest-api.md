@@ -166,7 +166,7 @@ bytes after a failure is still blocked by dedupe, so delete the failed document 
 
 A conversation is a saved scope: `allDocuments: true` uses every ready document the caller
 owns, otherwise `documentIds` is the fixed selection. Attaching a document id that the
-caller does not own fails with `400` — it is never silently dropped, because dropping ids
+caller does not own fails with `400`. The API never silently drops ids, because that
 would widen the scope.
 
 | Method | Path | Body | Success |
@@ -209,7 +209,7 @@ scope check or was not verified; only `verified: true` claims provenance.
 
 ## Asking a question
 
-`POST /conversations/:id/messages` — one request, one JSON answer (used for scripts and
+`POST /conversations/:id/messages`: one request, one JSON answer (used for scripts and
 tests):
 
 ```json
@@ -263,7 +263,7 @@ disconnects mid-stream still gets the turn persisted server-side.
 | GET | `/usage` | `{ usage: { requests, promptTokens, completionTokens }, recent }` for the caller |
 | GET | `/admin/stats` | Global counts and totals; `403` unless `user.role === "admin"` |
 
-`recent` entries are `{ id, kind, model, promptTokens, completionTokens, createdAt }` —
+`recent` entries are `{ id, kind, model, promptTokens, completionTokens, createdAt }`:
 no owner or internal fields are exposed. `admin/stats` returns
 `{ stats: { users, documents, conversations, messages, usage } }`.
 
