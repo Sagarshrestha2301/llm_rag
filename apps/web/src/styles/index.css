@@ -105,8 +105,11 @@
   --color-danger-100: #fbeae8;
   --color-danger-50: #fdf3f2;
 
+  --color-abyss-1000: #020e12;
+
   --shadow-float:
-    0 0 0 1px oklch(0.2 0.02 200 / 0.06), 0 8px 24px -8px oklch(0.2 0.02 200 / 0.18);
+    0 0 0 1px oklch(0.2 0.02 200 / 0.06), 0 18px 40px -16px oklch(0.2 0.02 200 / 0.22),
+    0 4px 12px -6px oklch(0.2 0.02 200 / 0.12);
   --shadow-sheet: -24px 0 48px -24px oklch(0.15 0.02 200 / 0.35);
 
   /* --- motion tokens: one place, purposeful durations only --- */
