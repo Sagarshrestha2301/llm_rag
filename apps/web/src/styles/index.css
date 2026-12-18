@@ -1,18 +1,44 @@
 @import "tailwindcss";
 
 /*
- * RAGar design tokens.
+ * RAGar design tokens (Option A: "chart table, lamp on").
  *
- * Direction: a hydrographer's chart table at night.
- * Ink-dark water and cool chart paper carry the interface; sonar teal is the single
- * accent; brass is reserved for page markers, the evidence signature.
- * Full notes and contrast checks live in apps/web/DESIGN.md.
+ * Two layers, both defined only here:
+ *   1. Primitive ramps (ink/tide/abyss/mist/brass + status) — static, never flip.
+ *      Used for self-contained pastel chips, abyss marketing fields and evidence marks.
+ *   2. Semantic aliases (--surface, --raised, --fg, --line, --accent…) — the only
+ *      tokens workspace components consume; they flip under `html.dark`.
+ *
+ * Full notes live in apps/web/DESIGN.md; contrast pairs are recorded there.
  */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: "Bricolage Grotesque Variable", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Newsreader Variable", "Iowan Old Style", Georgia, "Times New Roman", serif;
   --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
 
-  /* Ink: neutrals tinted toward the brand's teal hue */
+  /* --- semantic aliases (flip with theme) --- */
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-sunken: var(--sunken);
+  --color-sunken-strong: var(--sunken-strong);
+
+  --color-fg: var(--fg);
+  --color-fg-strong: var(--fg-strong);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-line: var(--accent-soft-line);
+
+  /* --- primitives: ink, tinted toward the brand hue --- */
   --color-ink-950: #06191e;
   --color-ink-900: #0a2228;
   --color-ink-800: #16343b;
@@ -25,7 +51,7 @@
   --color-ink-100: #e4eceb;
   --color-ink-50: #f2f6f5;
 
-  /* Paper: the light card that sits on abyss fields (sample answers, refusal specimen) */
+  /* Paper: the specimen card on abyss fields */
   --color-paper: #fbfdfc;
 
   /* Tide: the one accent */
@@ -46,7 +72,7 @@
   --color-mist-200: #9fbabb;
   --color-mist-300: #88a5a7;
 
-  /* Abyss: deep-water fields for the landing, auth panel and footer */
+  /* Abyss: deep-water fields for landing, auth panel, footer, dark theme ground */
   --color-abyss-950: #041a20;
   --color-abyss-900: #06232b;
   --color-abyss-800: #0b3039;
@@ -62,7 +88,7 @@
   --color-brass-500: #c79a3f;
   --color-brass-600: #9a7427;
 
-  /* Status ramps */
+  /* Status ramps (self-contained pastel chips work on both themes) */
   --color-success-700: #175943;
   --color-success-600: #1f7a55;
   --color-success-100: #e3f2ea;
@@ -79,17 +105,70 @@
   --color-danger-100: #fbeae8;
   --color-danger-50: #fdf3f2;
 
-
   --shadow-float:
     0 0 0 1px oklch(0.2 0.02 200 / 0.06), 0 8px 24px -8px oklch(0.2 0.02 200 / 0.18);
   --shadow-sheet: -24px 0 48px -24px oklch(0.15 0.02 200 / 0.35);
 
+  /* --- motion tokens: one place, purposeful durations only --- */
+  --duration-1: 120ms; /* press/hover feedback */
+  --duration-2: 180ms; /* micro-enters, chip fades */
+  --duration-3: 240ms; /* overlays, page transitions */
+  --duration-4: 300ms; /* hero/highlight moments */
   --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* --- light theme (default) --- */
+:root {
+  --surface: #f2f6f5;
+  --raised: #ffffff;
+  --sunken: #e4eceb;
+  --sunken-strong: #d3dfde;
+  --fg-strong: #06191e;
+  --fg: #0a2228;
+  --fg-muted: #3d585e;
+  --fg-subtle: #567075;
+  --line: #d3dfde;
+  --line-strong: #7a9396;
+  --accent: #0b6068;
+  --accent-strong: #08494f;
+  --on-accent: #ffffff;
+  --accent-soft: #ecf8f8;
+  --accent-soft-line: #b5ebee;
+  --ring: #0b6f77;
+  --sel-bg: #b5ebee;
+  --sel-fg: #06191e;
+}
+
+/* --- dark theme: lamp on the chart table --- */
+html.dark {
+  --surface: #041a20;
+  --raised: #06232b;
+  --sunken: #0b3039;
+  --sunken-strong: #12414c;
+  --fg-strong: #e8f3f1;
+  --fg: #c4d8d7;
+  --fg-muted: #9fbabb;
+  --fg-subtle: #88a5a7;
+  --line: #12414c;
+  --line-strong: #1b5561;
+  --accent: #7adbe0;
+  --accent-strong: #b5ebee;
+  --on-accent: #041a20;
+  --accent-soft: #0b3039;
+  --accent-soft-line: #12909a;
+  --ring: #7adbe0;
+  --sel-bg: #12909a;
+  --sel-fg: #041a20;
 }
 
 @layer base {
   html {
     color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   html,
@@ -100,8 +179,8 @@
 
   body {
     margin: 0;
-    background-color: var(--color-ink-50);
-    color: var(--color-ink-900);
+    background-color: var(--surface);
+    color: var(--fg-strong);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -120,12 +199,12 @@
   }
 
   ::selection {
-    background-color: var(--color-tide-200);
-    color: var(--color-ink-950);
+    background-color: var(--sel-bg);
+    color: var(--sel-fg);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-tide-600);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
 
@@ -139,11 +218,6 @@
   select {
     font: inherit;
   }
-
-  [data-surface="dark"] ::selection {
-    background-color: var(--color-tide-500);
-    color: var(--color-abyss-950);
-  }
 }
 
 .ragar-scroll {
@@ -151,6 +225,7 @@
   scrollbar-color: var(--color-ink-300) transparent;
 }
 
+html.dark .ragar-scroll,
 [data-surface="dark"] .ragar-scroll {
   scrollbar-color: var(--color-abyss-600) transparent;
 }
@@ -187,11 +262,11 @@
 }
 
 .sheet-scrim {
-  animation: ragar-scrim-in 150ms var(--ease-out-quint);
+  animation: ragar-scrim-in var(--duration-1) var(--ease-out-quint);
 }
 
 .sheet-panel {
-  animation: ragar-panel-in 220ms var(--ease-out-quint);
+  animation: ragar-panel-in var(--duration-3) var(--ease-out-quint);
 }
 
 .sheet-panel-right {

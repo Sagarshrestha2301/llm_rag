@@ -7,11 +7,24 @@
       name="description"
       content="RAGar answers questions about your PDFs with page-level citations. Code checks every quotation against the cited page."
     />
-    <meta name="theme-color" content="#0b2a33" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f6f5" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#041a20" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>RAGar</title>
+    <script>
+      /* Prime the theme class before first paint to avoid a light flash in dark mode. */
+      (function () {
+        try {
+          var choice = localStorage.getItem("ragar-theme") || "system";
+          var dark =
+            choice === "dark" ||
+            (choice === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          if (dark) document.documentElement.classList.add("dark");
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased">
+  <body class="antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
