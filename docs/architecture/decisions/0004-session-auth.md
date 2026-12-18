@@ -22,5 +22,5 @@ in `localStorage`, where any script can read it.
 - The browser cannot reach the engine or the LLM provider directly.
 - The service token is a deployment secret; `.env.example` ships a placeholder and
   `docs/deployment-guide.md` lists rotation.
-- `/internal/health` and `/internal/ready` are unauthenticated so orchestrators can probe
+- `/internal/health` and `/internal/ready` also require the service token (2026 hardening); probes and the API send the `Authorization: Bearer <RAG_SERVICE_TOKEN>` header. They were previously unauthenticated so orchestrators could probe
   them, but they expose only configuration names, never data or secrets.

@@ -92,8 +92,9 @@ $env:PYTHONPATH="services/rag-engine"
 .venv\Scripts\python.exe -m uvicorn app.main:app --port 8001 --app-dir services/rag-engine
 ```
 
-Health check: `GET http://127.0.0.1:8001/internal/health`. The engine only accepts
-requests carrying `Authorization: Bearer <RAG_SERVICE_TOKEN>` on its internal routes.
+Health check: `GET http://127.0.0.1:8001/internal/health` with
+`Authorization: Bearer <RAG_SERVICE_TOKEN>`. The engine requires that header on every
+internal route, including `/internal/health` and `/internal/ready`.
 
 The default embedding provider downloads `BAAI/bge-small-en-v1.5` on first use. For a fully
 offline run, point `EMBEDDING_MODEL_PATH` at a local model directory (this repo has one

@@ -7,9 +7,24 @@ from fastapi.testclient import TestClient
 from app.main import app
 
 
-def test_health_is_reachable_without_a_token(settings):
+def test_health_requires_the_service_token(settings):
     client = TestClient(app)
     response = client.get("/internal/health")
+    assert response.status_code == 401
+
+
+def test_ready_requires_the_service_token(settings):
+    client = TestClient(app)
+    response = client.get("/internal/ready")
+    assert response.status_code == 401
+
+
+def test_health_is_reachable_with_a_token(settings):
+    client = TestClient(app)
+    response = client.get(
+        "/internal/health",
+        headers={"Authorization": f"Bearer {settings.service_token}"},
+    )
     assert response.status_code == 200
     body = response.json()
     assert body["ok"] is True

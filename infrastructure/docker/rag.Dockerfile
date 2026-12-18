@@ -36,6 +36,6 @@ USER ragar
 EXPOSE 8001
 
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=10 \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/internal/health', timeout=4).read()" || exit 1
+  CMD python -c "import os, urllib.request; req = urllib.request.Request('http://127.0.0.1:8001/internal/health', headers={'Authorization': 'Bearer ' + os.environ.get('RAG_SERVICE_TOKEN', '')}); urllib.request.urlopen(req, timeout=4).read()" || exit 1
 
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8001"]

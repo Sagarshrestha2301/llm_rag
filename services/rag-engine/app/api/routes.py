@@ -25,7 +25,7 @@ from app.workspaces.store import WorkspaceError
 router = APIRouter(prefix="/internal", tags=["internal"])
 
 
-@router.get("/health")
+@router.get("/health", dependencies=[Depends(require_service_token)])
 def health(container: ServiceContainer = Depends(get_container)) -> dict:
     return {
         "ok": True,
@@ -40,7 +40,7 @@ def health(container: ServiceContainer = Depends(get_container)) -> dict:
     }
 
 
-@router.get("/ready")
+@router.get("/ready", dependencies=[Depends(require_service_token)])
 def ready(container: ServiceContainer = Depends(get_container)) -> dict:
     """Readiness: storage writable, vector store reachable, embedding model loadable.
 

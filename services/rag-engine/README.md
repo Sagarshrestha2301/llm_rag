@@ -11,8 +11,8 @@ endpoint requires `Authorization: Bearer <RAG_SERVICE_TOKEN>`.
 
 | Method | Path | Auth | Purpose |
 |---|---|---|---|
-| GET | `/internal/health` | none | liveness + configuration summary (no secrets) |
-| GET | `/internal/ready` | none | storage, vector store and embedding model checks |
+| GET | `/internal/health` | service token | liveness + configuration summary (no secrets) |
+| GET | `/internal/ready` | service token | storage, vector store and embedding model checks |
 | POST | `/internal/documents/process` | bearer | parse, chunk, embed and index one PDF |
 | POST | `/internal/documents/delete` | bearer | remove a document's vectors and files |
 | GET | `/internal/documents/status` | bearer | indexed metadata for one document |

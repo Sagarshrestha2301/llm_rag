@@ -223,6 +223,7 @@ export async function streamChat(
 
 export async function health(): Promise<{ ok: boolean; detail?: unknown }> {  try {
     const response = await fetch(`${env.RAG_SERVICE_URL.replace(/\/$/, "")}/internal/health`, {
+      headers: { authorization: `Bearer ${env.RAG_SERVICE_TOKEN}` },
       signal: AbortSignal.timeout(3_000),
     });
     if (!response.ok) {
