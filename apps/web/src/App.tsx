@@ -16,7 +16,7 @@ import { LandingPage } from "./pages/LandingPage";
 function PublicOnly({ children }: { children: React.ReactNode }) {
   const { user, isLoading } = useAuth();
   if (isLoading) {
-    return <div className="min-h-full bg-ink-50" aria-busy="true" />;
+    return <div className="min-h-full bg-surface" aria-busy="true" />;
   }
   if (user) {
     return <Navigate to="/dashboard" replace />;

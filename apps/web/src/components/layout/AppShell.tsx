@@ -9,12 +9,14 @@ import {
   X,
 } from "lucide-react";
 import { useRef, useState } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../features/auth/auth";
 import { CitationViewerProvider } from "../../features/pdf/CitationViewer";
 import { useDialogFocus } from "../../lib/useDialogFocus";
 import { cn } from "../../lib/utils";
 import { BrandLockup } from "../brand/Brand";
+import { PageTransition } from "../motion";
+import { ThemeToggle } from "../theme/ThemeToggle";
 import { Button } from "../ui/button";
 
 const navItems = [
@@ -48,17 +50,17 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
             onClick={onNavigate}
             className={({ isActive }) =>
               cn(
-                "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-[background-color,color] duration-150",
+                "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-[background-color,color] duration-[120ms]",
                 isActive
-                  ? "bg-white font-semibold text-ink-950 ring-1 ring-ink-200"
-                  : "font-medium text-ink-600 hover:bg-ink-100/80 hover:text-ink-900",
+                  ? "bg-raised font-semibold text-fg-strong ring-1 ring-line"
+                  : "font-medium text-fg-muted hover:bg-sunken hover:text-fg",
               )
             }
           >
             {({ isActive }) => (
               <>
                 <item.icon
-                  className={cn("h-4 w-4 shrink-0", isActive ? "text-tide-700" : "text-ink-500")}
+                  className={cn("h-4 w-4 shrink-0", isActive ? "text-accent" : "text-fg-subtle")}
                   aria-hidden="true"
                 />
                 <span className="flex-1 truncate">{item.label}</span>
@@ -68,11 +70,14 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
           </NavLink>
         ))}
       </nav>
-      <div className="border-t border-ink-200 p-3">
-        <div className="mb-2 px-2 pt-1">
-          <p className="truncate text-sm font-medium text-ink-900">{user?.name}</p>
-          <p className="truncate text-xs text-ink-500">{user?.email}</p>
+      <div className="border-t border-line p-3">
+        <div className="mb-2 flex items-center justify-between gap-2 px-2 pt-1">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium text-fg">{user?.name}</p>
+            <p className="truncate text-xs text-fg-subtle">{user?.email}</p>
+          </div>
         </div>
+        <ThemeToggle className="mb-2 ml-1" />
         <Button variant="ghost" size="sm" className="w-full justify-start" onClick={() => void onLogout()}>
           <LogOut className="h-4 w-4" aria-hidden="true" /> Sign out
         </Button>
@@ -83,13 +88,14 @@ function NavContent({ onNavigate }: { onNavigate?: () => void }) {
 
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const location = useLocation();
   const drawerRef = useRef<HTMLDivElement | null>(null);
   useDialogFocus(mobileOpen, drawerRef, () => setMobileOpen(false));
 
   return (
     <CitationViewerProvider>
-      <div className="flex min-h-screen bg-ink-50">
-        <aside className="fixed inset-y-0 left-0 hidden w-[248px] border-r border-ink-200 bg-ink-50 lg:block">
+      <div className="flex min-h-screen bg-surface">
+        <aside className="fixed inset-y-0 left-0 hidden w-[248px] border-r border-line bg-surface lg:block">
           <NavContent />
         </aside>
 
@@ -108,7 +114,7 @@ export function AppShell() {
               className="sheet-scrim absolute inset-0 bg-ink-950/50"
               onClick={() => setMobileOpen(false)}
             />
-            <aside className="sheet-panel relative z-10 flex h-full w-[272px] flex-col bg-ink-50 shadow-sheet">
+            <aside className="sheet-panel relative z-10 flex h-full w-[272px] flex-col bg-surface shadow-sheet">
               <div className="flex justify-end px-3 pt-3">
                 <Button variant="ghost" size="icon" onClick={() => setMobileOpen(false)} aria-label="Close">
                   <X className="h-4 w-4" aria-hidden="true" />
@@ -122,15 +128,20 @@ export function AppShell() {
         )}
 
         <div className="flex min-w-0 flex-1 flex-col lg:pl-[248px]">
-          <header className="flex items-center gap-2 border-b border-ink-200 bg-ink-50 px-3 py-3 lg:hidden">
-            <Button variant="ghost" size="icon" onClick={() => setMobileOpen(true)} aria-label="Open navigation">
-              <Menu className="h-5 w-5" aria-hidden="true" />
-            </Button>
-            <BrandLockup to="/dashboard" size="sm" />
+          <header className="flex items-center justify-between gap-2 border-b border-line bg-surface px-3 py-3 lg:hidden">
+            <div className="flex items-center gap-1">
+              <Button variant="ghost" size="icon" onClick={() => setMobileOpen(true)} aria-label="Open navigation">
+                <Menu className="h-5 w-5" aria-hidden="true" />
+              </Button>
+              <BrandLockup to="/dashboard" size="sm" />
+            </div>
+            <ThemeToggle />
           </header>
 
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
-            <Outlet />
+            <PageTransition routeKey={location.pathname}>
+              <Outlet />
+            </PageTransition>
           </main>
         </div>
       </div>
