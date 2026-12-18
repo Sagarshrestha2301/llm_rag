@@ -60,7 +60,7 @@ export function BrandLockup({
         className={cn(
           "font-semibold tracking-[-0.02em]",
           size === "md" ? "text-[19px]" : "text-base",
-          dark ? "text-ink-50" : "text-ink-950",
+          dark ? "text-mist-50" : "text-fg-strong",
         )}
       >
         RAGar

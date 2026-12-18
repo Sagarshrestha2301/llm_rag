@@ -46,17 +46,17 @@ export function Sheet({
         aria-modal="true"
         aria-label={title}
         className={cn(
-          "sheet-panel relative z-10 flex flex-col bg-white shadow-sheet focus:outline-none",
+          "sheet-panel relative z-10 flex flex-col bg-raised shadow-sheet focus:outline-none",
           side === "right"
             ? "sheet-panel-right ml-auto h-full w-full max-w-3xl"
             : "mt-auto max-h-[85vh] w-full rounded-t-2xl",
           className,
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-ink-200 px-5 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
           <div className="min-w-0">
-            <h2 className="truncate text-base font-semibold tracking-[-0.01em] text-ink-950">{title}</h2>
-            {description && <p className="mt-0.5 truncate text-[13px] text-ink-500">{description}</p>}
+            <h2 className="truncate text-base font-semibold tracking-[-0.01em] text-fg-strong">{title}</h2>
+            {description && <p className="mt-0.5 truncate text-[13px] text-fg-subtle">{description}</p>}
           </div>
           <Button variant="ghost" size="icon" onClick={onClose} aria-label="Close" className="-mr-1 -mt-1">
             <X className="h-4 w-4" />
