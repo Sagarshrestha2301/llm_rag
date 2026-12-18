@@ -59,12 +59,12 @@ export function RegisterPage() {
         "Your documents stay separate from every other account",
       ]}
     >
-      <h1 className="text-3xl font-semibold leading-tight tracking-[-0.02em] text-ink-950">
+      <h1 className="font-display text-3xl font-semibold leading-tight tracking-[-0.02em] text-fg-strong">
         Create your account
       </h1>
-      <p className="mt-2 text-sm text-ink-600">
+      <p className="mt-2 text-sm text-fg-muted">
         Already registered?{" "}
-        <Link to="/login" className="rounded font-medium text-tide-700 underline-offset-4 hover:underline">
+        <Link to="/login" className="rounded font-medium text-accent underline-offset-4 hover:underline">
           Sign in
         </Link>
       </p>
@@ -105,7 +105,7 @@ export function RegisterPage() {
             aria-describedby={errors.password ? "password-error" : "password-hint"}
             {...register("password")}
           />
-          <p id="password-hint" className="mt-1.5 text-[13px] text-ink-500">
+          <p id="password-hint" className="mt-1.5 text-[13px] text-fg-subtle">
             At least 10 characters, with a letter and a number.
           </p>
           <FieldError id="password-error" message={errors.password?.message} />
@@ -126,7 +126,7 @@ export function RegisterPage() {
         </Button>
       </form>
 
-      <p className="mt-8 text-[13px] text-ink-500 lg:hidden">
+      <p className="mt-8 text-[13px] text-fg-subtle lg:hidden">
         Every answer quotes the page it came from.
       </p>
     </AuthShell>

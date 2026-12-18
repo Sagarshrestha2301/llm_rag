@@ -52,14 +52,14 @@ export function LoginPage() {
         "Private workspaces per account",
       ]}
     >
-      <h1 className="text-3xl font-semibold leading-tight tracking-[-0.02em] text-ink-950">
+      <h1 className="font-display text-3xl font-semibold leading-tight tracking-[-0.02em] text-fg-strong">
         Sign in
       </h1>
-      <p className="mt-2 text-sm text-ink-600">
+      <p className="mt-2 text-sm text-fg-muted">
         New here?{" "}
         <Link
           to="/register"
-          className="rounded font-medium text-tide-700 underline-offset-4 hover:underline"
+          className="rounded font-medium text-accent underline-offset-4 hover:underline"
         >
           Create an account
         </Link>
@@ -96,7 +96,7 @@ export function LoginPage() {
         </Button>
       </form>
 
-      <p className="mt-8 text-[13px] text-ink-500 lg:hidden">
+      <p className="mt-8 text-[13px] text-fg-subtle lg:hidden">
         Every answer quotes the page it came from.
       </p>
     </AuthShell>

@@ -69,7 +69,7 @@ function ConversationSidebar({
           <p className="p-2 text-xs text-danger-700">{errorMessage(conversationsQuery.error)}</p>
         )}
         {conversationsQuery.isSuccess && conversationsQuery.data.length === 0 && (
-          <p className="px-3 py-2 text-xs text-ink-500">No conversations yet.</p>
+          <p className="px-3 py-2 text-xs text-fg-subtle">No conversations yet.</p>
         )}
         <ul className="space-y-0.5" aria-label="Conversations">
           {conversationsQuery.data?.map((conversation) => {
@@ -79,10 +79,10 @@ function ConversationSidebar({
                 <Link
                   to={`/chat/${conversation._id}`}
                   onClick={onNavigate}
-                  className={`min-w-0 flex-1 truncate rounded-lg px-3 py-2 text-sm transition-[background-color,color] duration-150 ${
+                  className={`min-w-0 flex-1 truncate rounded-lg px-3 py-2 text-sm transition-[background-color,color] duration-[120ms] ${
                     active
-                      ? "bg-white font-medium text-ink-950 ring-1 ring-ink-200"
-                      : "text-ink-600 hover:bg-ink-100/80 hover:text-ink-900"
+                      ? "bg-raised font-medium text-fg-strong ring-1 ring-line"
+                      : "text-fg-muted hover:bg-sunken hover:text-fg"
                   }`}
                 >
                   {conversation.title || "Untitled conversation"}
@@ -91,7 +91,7 @@ function ConversationSidebar({
                   type="button"
                   aria-label={`Delete conversation ${conversation.title}`}
                   onClick={() => void onDelete(conversation._id)}
-                  className="rounded-md p-1.5 text-ink-400 transition-colors hover:bg-danger-50 hover:text-danger-700 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
+                  className="rounded-md p-1.5 text-fg-subtle transition-colors hover:bg-danger-50 hover:text-danger-700 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -315,8 +315,8 @@ export function ChatPage() {
   };
 
   return (
-    <div className="flex h-[calc(100dvh-6rem)] min-h-0 overflow-hidden rounded-xl border border-ink-200 bg-white lg:h-[calc(100dvh-3rem)]">
-      <aside className="hidden w-72 shrink-0 border-r border-ink-200 bg-ink-50/70 md:block">
+    <div className="flex h-[calc(100dvh-6rem)] min-h-0 overflow-hidden rounded-xl border border-line bg-raised lg:h-[calc(100dvh-3rem)]">
+      <aside className="hidden w-72 shrink-0 border-r border-line bg-surface/70 md:block">
         <ConversationSidebar activeId={conversationId} />
       </aside>
 
@@ -335,9 +335,9 @@ export function ChatPage() {
             className="sheet-scrim absolute inset-0 bg-ink-950/50"
             onClick={() => setMobileSidebar(false)}
           />
-          <aside className="sheet-panel relative z-10 flex h-full w-72 flex-col bg-white shadow-sheet">
-            <div className="flex items-center justify-between border-b border-ink-200 px-4 py-3">
-              <span className="text-sm font-semibold text-ink-950">Conversations</span>
+          <aside className="sheet-panel relative z-10 flex h-full w-72 flex-col bg-raised shadow-sheet">
+            <div className="flex items-center justify-between border-b border-line px-4 py-3">
+              <span className="text-sm font-semibold text-fg-strong">Conversations</span>
               <Button variant="ghost" size="icon" onClick={() => setMobileSidebar(false)} aria-label="Close">
                 <X className="h-4 w-4" aria-hidden="true" />
               </Button>
@@ -348,7 +348,7 @@ export function ChatPage() {
       )}
 
       <section className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-3 border-b border-ink-200 bg-white px-4 py-3">
+        <header className="flex items-center justify-between gap-3 border-b border-line bg-raised px-4 py-3">
           <div className="flex min-w-0 items-center gap-2">
             <Button
               variant="ghost"
@@ -361,10 +361,10 @@ export function ChatPage() {
               <Menu className="h-4 w-4" aria-hidden="true" />
             </Button>
             <div className="min-w-0">
-              <h1 className="break-words text-sm font-semibold leading-tight text-ink-950">
+              <h1 className="break-words text-sm font-semibold leading-tight text-fg-strong">
                 {conversationId ? conversationQuery.data?.title ?? "Conversation" : "New conversation"}
               </h1>
-              <p className="break-words text-xs leading-tight text-ink-500">
+              <p className="break-words text-xs leading-tight text-fg-subtle">
                 {conversationId ? `Scope: ${scopeLabel}` : "Choose documents and ask a question"}
               </p>
             </div>
@@ -401,15 +401,15 @@ export function ChatPage() {
           </div>
         </header>
 
-        <div className="ragar-scroll flex-1 space-y-6 overflow-y-auto bg-ink-50/50 p-4 sm:p-6">
+        <div className="ragar-scroll flex-1 space-y-6 overflow-y-auto bg-surface/50 p-4 sm:p-6">
           <div className="mx-auto max-w-3xl space-y-6">
             {!conversationId && (
               <div className="space-y-4 py-2">
                 <div>
-                  <h2 className="text-xl font-semibold tracking-[-0.01em] text-ink-950">
+                  <h2 className="font-display text-xl font-semibold tracking-[-0.01em] text-fg-strong">
                     Ask your documents a question
                   </h2>
-                  <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-ink-600">
+                  <p className="mt-1.5 max-w-lg text-sm leading-relaxed text-fg-muted">
                     Pick a document scope below, then ask anything. Answers include verified page-level
                     citations you can open in the PDF.
                   </p>
@@ -461,7 +461,7 @@ export function ChatPage() {
             {pending && (
               <div className="space-y-4">
                 <div className="flex justify-end">
-                  <div className="max-w-[85%] rounded-2xl rounded-br-md bg-abyss-900 px-4 py-2.5 text-sm leading-relaxed text-ink-50">
+                  <div className="max-w-[85%] rounded-2xl rounded-br-md bg-abyss-900 px-4 py-2.5 text-sm leading-relaxed text-mist-50">
                     <p className="whitespace-pre-wrap break-words">{pending.question}</p>
                   </div>
                 </div>
@@ -476,16 +476,16 @@ export function ChatPage() {
                     {pending.streaming && !pending.text && (
                       <div
                         role="status"
-                        className="inline-flex items-center gap-2 rounded-2xl rounded-tl-md border border-ink-200 bg-white px-4 py-2.5 text-sm text-ink-600"
+                        className="inline-flex items-center gap-2 rounded-2xl rounded-tl-md border border-line bg-raised px-4 py-2.5 text-sm text-fg-muted"
                       >
-                        <Loader2 className="h-4 w-4 animate-spin text-tide-600" aria-hidden="true" />
+                        <Loader2 className="h-4 w-4 animate-spin text-tide-600 dark:text-tide-300" aria-hidden="true" />
                         Searching your documents…
                       </div>
                     )}
                     {pending.text && (
                       <div
-                        className={`rounded-2xl rounded-tl-md bg-white px-4 py-3 text-[15px] leading-relaxed text-ink-900 ${
-                          pending.streaming ? "border border-dashed border-ink-300" : "border border-ink-200"
+                        className={`rounded-2xl rounded-tl-md bg-raised px-4 py-3 text-[15px] leading-relaxed text-fg ${
+                          pending.streaming ? "border border-dashed border-line-strong" : "border border-line"
                         }`}
                       >
                         <p className="whitespace-pre-wrap break-words">
@@ -500,8 +500,8 @@ export function ChatPage() {
                       </div>
                     )}
                     {pending.streaming && pending.text && (
-                      <p role="status" className="flex items-center gap-1.5 text-xs text-ink-500">
-                        <Loader2 className="h-3.5 w-3.5 animate-spin text-tide-600" aria-hidden="true" />
+                      <p role="status" className="flex items-center gap-1.5 text-xs text-fg-subtle">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-tide-600 dark:text-tide-300" aria-hidden="true" />
                         Draft answer. Checking each quotation against the page…
                       </p>
                     )}

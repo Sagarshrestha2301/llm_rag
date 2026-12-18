@@ -25,7 +25,7 @@ export function MessageBubble({ message }: { message: Message }) {
   if (isUser) {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[85%] rounded-2xl rounded-br-md bg-abyss-900 px-4 py-2.5 text-sm leading-relaxed text-ink-50">
+        <div className="max-w-[85%] rounded-2xl rounded-br-md bg-abyss-900 px-4 py-2.5 text-sm leading-relaxed text-mist-50">
           <p className="whitespace-pre-wrap break-words">{message.content}</p>
         </div>
       </div>
@@ -42,7 +42,7 @@ export function MessageBubble({ message }: { message: Message }) {
       </div>
 
       <div className="min-w-0 flex-1 space-y-2">
-        <div className="rounded-2xl rounded-tl-md border border-ink-200 bg-white px-4 py-3 text-[15px] leading-relaxed text-ink-900">
+        <div className="rounded-2xl rounded-tl-md border border-line bg-raised px-4 py-3 text-[15px] leading-relaxed text-fg">
           <p className="whitespace-pre-wrap break-words">{message.content}</p>
         </div>
 

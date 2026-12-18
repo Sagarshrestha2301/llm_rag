@@ -27,15 +27,15 @@ function LedgerCell({
     tone === "danger" && Number(value) > 0
       ? "text-danger-700"
       : tone === "accent" && Number(value) > 0
-        ? "text-tide-700"
-        : "text-ink-950";
+        ? "text-accent"
+        : "text-fg-strong";
   return (
-    <div data-stat={label} className={`bg-white px-5 py-4 ${className}`}>
-      <p className="text-[13px] font-medium text-ink-600">{label}</p>
+    <div data-stat={label} className={`bg-raised px-5 py-4 ${className}`}>
+      <p className="text-[13px] font-medium text-fg-muted">{label}</p>
       <p className={`mt-1.5 text-[28px] font-semibold leading-none tracking-[-0.02em] tabular-nums ${valueTone}`}>
         {value}
       </p>
-      {sub && <p className="mt-1.5 text-xs text-ink-500">{sub}</p>}
+      {sub && <p className="mt-1.5 text-xs text-fg-subtle">{sub}</p>}
     </div>
   );
 }
@@ -80,8 +80,8 @@ export function DashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink-950">Dashboard</h1>
-          <p className="mt-1 text-sm text-ink-600">Your document workspace at a glance.</p>
+          <h1 className="font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-fg-strong">Dashboard</h1>
+          <p className="mt-1 text-sm text-fg-muted">Your document workspace at a glance.</p>
         </div>
         <div className="flex items-center gap-2">
           <Link to="/documents" className={buttonVariants({ variant: "outline" })}>
@@ -93,7 +93,7 @@ export function DashboardPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-ink-200 bg-ink-200 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-3 lg:grid-cols-5">
         <LedgerCell label="Documents" value={documents.length} />
         <LedgerCell label="Ready" value={ready} tone="accent" />
         <LedgerCell label="Preparing" value={processing} tone="accent" />
@@ -112,7 +112,7 @@ export function DashboardPage() {
             <CardTitle>Recent documents</CardTitle>
             <Link
               to="/documents"
-              className="inline-flex items-center gap-1 text-[13px] font-medium text-tide-700 hover:text-tide-800"
+              className="inline-flex items-center gap-1 text-[13px] font-medium text-accent hover:text-accent-strong"
             >
               View all <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
@@ -131,12 +131,12 @@ export function DashboardPage() {
                 }
               />
             ) : (
-              <ul className="divide-y divide-ink-100">
+              <ul className="divide-y divide-line">
                 {documents.slice(0, 5).map((doc) => (
                   <li key={doc.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium text-ink-900">{doc.name}</p>
-                      <p className="mt-0.5 text-xs text-ink-500">
+                      <p className="truncate text-sm font-medium text-fg">{doc.name}</p>
+                      <p className="mt-0.5 text-xs text-fg-subtle">
                         {formatBytes(doc.size)} · {formatRelativeTime(doc.createdAt)}
                       </p>
                     </div>
@@ -153,7 +153,7 @@ export function DashboardPage() {
             <CardTitle>Recent conversations</CardTitle>
             <Link
               to="/chat"
-              className="inline-flex items-center gap-1 text-[13px] font-medium text-tide-700 hover:text-tide-800"
+              className="inline-flex items-center gap-1 text-[13px] font-medium text-accent hover:text-accent-strong"
             >
               Open chat <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
@@ -172,16 +172,16 @@ export function DashboardPage() {
                 }
               />
             ) : (
-              <ul className="divide-y divide-ink-100">
+              <ul className="divide-y divide-line">
                 {conversations.slice(0, 5).map((conversation) => (
                   <li key={conversation._id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
                     <Link
                       to={`/chat/${conversation._id}`}
-                      className="min-w-0 flex-1 truncate text-sm font-medium text-ink-900 transition-colors hover:text-tide-700"
+                      className="min-w-0 flex-1 truncate text-sm font-medium text-fg transition-colors hover:text-accent"
                     >
                       {conversation.title}
                     </Link>
-                    <span className="shrink-0 text-xs text-ink-500">
+                    <span className="shrink-0 text-xs text-fg-subtle">
                       {formatRelativeTime(conversation.lastMessageAt ?? conversation.updatedAt)}
                     </span>
                   </li>

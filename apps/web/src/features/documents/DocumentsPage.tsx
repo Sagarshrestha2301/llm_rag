@@ -30,12 +30,12 @@ function DocumentRow({ document }: { document: DocumentRecord }) {
   return (
     <li className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-start gap-3">
-        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-ink-200 bg-ink-50 text-ink-500">
+        <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-surface text-fg-subtle">
           <FileText className="h-4 w-4" aria-hidden="true" />
         </span>
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-ink-950">{document.name}</p>
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-500">
+          <p className="truncate text-sm font-semibold text-fg-strong">{document.name}</p>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-fg-subtle">
             <StatusBadge status={document.status} />
             <span className="tabular-nums">{formatBytes(document.size)}</span>
             {document.status === "ready" && (
@@ -94,8 +94,8 @@ export function DocumentsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink-950">Documents</h1>
-          <p className="mt-1 max-w-xl text-sm leading-relaxed text-ink-600">
+          <h1 className="font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-fg-strong">Documents</h1>
+          <p className="mt-1 max-w-xl text-sm leading-relaxed text-fg-muted">
             Upload PDFs and track processing. Only you can see your documents.
           </p>
         </div>
@@ -145,7 +145,7 @@ export function DocumentsPage() {
 
       {documents.length > 0 && (
         <Card>
-          <ul className="divide-y divide-ink-100" aria-label="Uploaded documents">
+          <ul className="divide-y divide-line" aria-label="Uploaded documents">
             {documents.map((document) => (
               <DocumentRow key={document.id} document={document} />
             ))}
@@ -154,14 +154,14 @@ export function DocumentsPage() {
       )}
 
       {documents.some((doc) => doc.status === "pending" || doc.status === "processing") && (
-        <p className="flex items-center gap-2 text-xs text-ink-500">
+        <p className="flex items-center gap-2 text-xs text-fg-subtle">
           <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> Preparing your document so you can search and ask questions. Status refreshes automatically.
         </p>
       )}
 
-      <p className="text-[13px] text-ink-500">
+      <p className="text-[13px] text-fg-subtle">
         Ready to ask questions?{" "}
-        <Link to="/chat" className="font-medium text-tide-700 underline-offset-4 hover:underline">
+        <Link to="/chat" className="font-medium text-accent underline-offset-4 hover:underline">
           Open the chat workspace
         </Link>
         .

@@ -51,18 +51,18 @@ export function AdminPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink-950">Admin</h1>
-        <p className="mt-1 text-sm text-ink-600">Platform-wide totals across all accounts.</p>
+        <h1 className="font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-fg-strong">Admin</h1>
+        <p className="mt-1 text-sm text-fg-muted">Platform-wide totals across all accounts.</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-ink-200 bg-ink-200 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line lg:grid-cols-4">
         {cards.map((card) => (
-          <div key={card.label} className="bg-white px-5 py-4">
+          <div key={card.label} className="bg-raised px-5 py-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[13px] font-medium text-ink-600">{card.label}</p>
-              <span className="text-ink-400">{card.icon}</span>
+              <p className="text-[13px] font-medium text-fg-muted">{card.label}</p>
+              <span className="text-fg-subtle">{card.icon}</span>
             </div>
-            <p className="mt-1.5 text-[28px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-ink-950">
+            <p className="mt-1.5 text-[28px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-fg-strong">
               {card.value.toLocaleString()}
             </p>
           </div>
@@ -70,25 +70,25 @@ export function AdminPage() {
       </div>
 
       <Card>
-        <div className="flex items-center gap-2 border-b border-ink-100 px-6 py-4 text-sm font-semibold text-ink-950">
-          <Activity className="h-4 w-4 text-ink-400" aria-hidden="true" /> Model usage
+        <div className="flex items-center gap-2 border-b border-line px-6 py-4 text-sm font-semibold text-fg-strong">
+          <Activity className="h-4 w-4 text-fg-subtle" aria-hidden="true" /> Model usage
         </div>
         <div className="grid gap-5 px-6 py-5 sm:grid-cols-3">
           <div>
-            <p className="text-[13px] text-ink-600">Chat requests</p>
-            <p className="mt-1 text-xl font-semibold tabular-nums text-ink-950">
+            <p className="text-[13px] text-fg-muted">Chat requests</p>
+            <p className="mt-1 text-xl font-semibold tabular-nums text-fg-strong">
               {stats.usage.requests.toLocaleString()}
             </p>
           </div>
           <div>
-            <p className="text-[13px] text-ink-600">Prompt tokens</p>
-            <p className="mt-1 text-xl font-semibold tabular-nums text-ink-950">
+            <p className="text-[13px] text-fg-muted">Prompt tokens</p>
+            <p className="mt-1 text-xl font-semibold tabular-nums text-fg-strong">
               {stats.usage.promptTokens.toLocaleString()}
             </p>
           </div>
           <div>
-            <p className="text-[13px] text-ink-600">Completion tokens</p>
-            <p className="mt-1 text-xl font-semibold tabular-nums text-ink-950">
+            <p className="text-[13px] text-fg-muted">Completion tokens</p>
+            <p className="mt-1 text-xl font-semibold tabular-nums text-fg-strong">
               {stats.usage.completionTokens.toLocaleString()}
             </p>
           </div>

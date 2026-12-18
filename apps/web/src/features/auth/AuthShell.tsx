@@ -10,7 +10,7 @@ interface AuthShellProps {
 /** Split auth frame: abyss field with the product's claim on the left, the form on chart paper. */
 export function AuthShell({ headline, points, children }: AuthShellProps) {
   return (
-    <div className="grid min-h-full bg-ink-50 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+    <div className="grid min-h-full bg-surface lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
       <aside
         data-surface="dark"
         className="relative hidden flex-col justify-between overflow-hidden bg-abyss-900 p-10 lg:flex xl:p-14"

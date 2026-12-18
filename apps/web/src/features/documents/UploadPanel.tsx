@@ -93,13 +93,13 @@ export function UploadPanel({ onUploaded }: { onUploaded?: () => void }) {
             handleFiles(event.dataTransfer.files);
           }
         }}
-        className={`flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-6 py-9 text-center transition-[background-color,border-color] duration-150 ${
-          dragging ? "border-tide-500 bg-tide-50" : "border-ink-300 bg-ink-50/70"
+        className={`flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-6 py-9 text-center transition-[background-color,border-color] duration-[120ms] ${
+          dragging ? "border-tide-500 bg-tide-50" : "border-line-strong bg-surface/70"
         }`}
       >
-        <UploadCloud className={`h-7 w-7 ${dragging ? "text-tide-600" : "text-ink-400"}`} aria-hidden="true" />
-        <p className="text-sm font-semibold text-ink-900">Drag and drop PDF files here</p>
-        <p className="text-[13px] text-ink-600">
+        <UploadCloud className={`h-7 w-7 ${dragging ? "text-tide-600" : "text-fg-subtle"}`} aria-hidden="true" />
+        <p className="text-sm font-semibold text-fg">Drag and drop PDF files here</p>
+        <p className="text-[13px] text-fg-muted">
           Or choose one or more PDFs from your computer. Each file is processed in the background.
         </p>
         <input
@@ -134,17 +134,17 @@ export function UploadPanel({ onUploaded }: { onUploaded?: () => void }) {
           {items.map((item) => (
             <li
               key={item.id}
-              className="flex flex-col gap-2 rounded-lg border border-ink-200 bg-white px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between"
+              className="flex flex-col gap-2 rounded-lg border border-line bg-raised px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-ink-900">{item.file.name}</p>
-                <p className="text-xs text-ink-500 tabular-nums">{formatBytes(item.file.size)}</p>
+                <p className="truncate text-sm font-medium text-fg">{item.file.name}</p>
+                <p className="text-xs text-fg-subtle tabular-nums">{formatBytes(item.file.size)}</p>
               </div>
               <div className="flex items-center gap-3">
                 {item.state === "uploading" && (
                   <div className="flex items-center gap-2">
                     <div
-                      className="h-1.5 w-32 overflow-hidden rounded-full bg-ink-100"
+                      className="h-1.5 w-32 overflow-hidden rounded-full bg-sunken"
                       role="progressbar"
                       aria-valuemin={0}
                       aria-valuemax={100}
@@ -152,11 +152,11 @@ export function UploadPanel({ onUploaded }: { onUploaded?: () => void }) {
                       aria-label={`Uploading ${item.file.name}`}
                     >
                       <div
-                        className="h-full rounded-full bg-tide-600 transition-[width] duration-200 ease-out"
+                        className="h-full rounded-full bg-tide-600 transition-[width] duration-200 ease-out dark:bg-tide-400"
                         style={{ width: `${item.progress}%` }}
                       />
                     </div>
-                    <span className="w-10 text-right text-xs text-ink-500 tabular-nums">{item.progress}%</span>
+                    <span className="w-10 text-right text-xs text-fg-subtle tabular-nums">{item.progress}%</span>
                   </div>
                 )}
                 {item.state === "done" && (

@@ -21,9 +21,9 @@ import { useAuth } from "../auth/auth";
 
 function ProfileRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-4 border-b border-ink-100 pb-3 last:border-0 last:pb-0">
-      <dt className="text-[13px] text-ink-600">{label}</dt>
-      <dd className="min-w-0 truncate text-sm font-medium text-ink-950">{children}</dd>
+    <div className="flex items-center justify-between gap-4 border-b border-line pb-3 last:border-0 last:pb-0">
+      <dt className="text-[13px] text-fg-muted">{label}</dt>
+      <dd className="min-w-0 truncate text-sm font-medium text-fg-strong">{children}</dd>
     </div>
   );
 }
@@ -71,8 +71,8 @@ export function SettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-[26px] font-semibold leading-tight tracking-[-0.02em] text-ink-950">Settings</h1>
-        <p className="mt-1 text-sm text-ink-600">Account details, usage and data controls.</p>
+        <h1 className="font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-fg-strong">Settings</h1>
+        <p className="mt-1 text-sm text-fg-muted">Account details, usage and data controls.</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -111,19 +111,19 @@ export function SettingsPage() {
             {usageQuery.isSuccess && (
               <div className="space-y-5">
                 <div>
-                  <p className="text-xs text-ink-600">Questions asked</p>
-                  <p className="mt-1 text-2xl font-semibold tabular-nums text-ink-950">
+                  <p className="text-xs text-fg-muted">Questions asked</p>
+                  <p className="mt-1 text-2xl font-semibold tabular-nums text-fg-strong">
                     {usageQuery.data.usage.requests}
                   </p>
                 </div>
                 {usageQuery.data.recent.length > 0 && (
-                  <ul className="divide-y divide-ink-100" aria-label="Recent activity">
+                  <ul className="divide-y divide-line" aria-label="Recent activity">
                     {usageQuery.data.recent.slice(0, 5).map((record) => (
                       <li key={record.id} className="flex items-center justify-between gap-3 py-2.5 text-xs">
-                        <span className="text-ink-700">
+                        <span className="text-fg-muted">
                           {record.kind === "chat" ? "Question" : record.kind}
                         </span>
-                        <span className="text-ink-500">
+                        <span className="text-fg-subtle">
                           {formatRelativeTime(record.createdAt)}
                         </span>
                       </li>
