@@ -94,7 +94,7 @@ export function DocumentsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-fg-strong">Documents</h1>
+          <h1 className="font-display text-[clamp(1.9rem,3.6vw,2.5rem)] font-medium leading-tight tracking-[-0.035em] text-fg-strong">Documents</h1>
           <p className="mt-1 max-w-xl text-sm leading-relaxed text-fg-muted">
             Upload PDFs and track processing. Only you can see your documents.
           </p>

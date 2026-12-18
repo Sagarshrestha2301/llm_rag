@@ -2,7 +2,15 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, FolderOpen, MessageSquare, Plus, Upload } from "lucide-react";
 import { Link } from "react-router-dom";
 import { buttonVariants } from "../../components/ui/button";
-import { Alert, Card, CardContent, CardHeader, CardTitle, EmptyState, Skeleton } from "../../components/ui/card";
+import {
+  Alert,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  EmptyState,
+  Skeleton,
+} from "../../components/ui/card";
 import { apiRequest, errorMessage } from "../../lib/api";
 import { formatBytes, formatRelativeTime } from "../../lib/utils";
 import type { UsageResponse } from "../../types";
@@ -14,25 +22,17 @@ function LedgerCell({
   label,
   value,
   sub,
-  tone = "default",
   className = "",
 }: {
   label: string;
   value: string | number;
   sub?: string;
-  tone?: "default" | "danger" | "accent";
   className?: string;
 }) {
-  const valueTone =
-    tone === "danger" && Number(value) > 0
-      ? "text-danger-700"
-      : tone === "accent" && Number(value) > 0
-        ? "text-accent"
-        : "text-fg-strong";
   return (
     <div data-stat={label} className={`bg-raised px-5 py-4 ${className}`}>
       <p className="text-[13px] font-medium text-fg-muted">{label}</p>
-      <p className={`mt-1.5 text-[28px] font-semibold leading-none tracking-[-0.02em] tabular-nums ${valueTone}`}>
+      <p className="mt-1.5 text-[28px] font-semibold leading-none tracking-[-0.02em] tabular-nums text-fg-strong">
         {value}
       </p>
       {sub && <p className="mt-1.5 text-xs text-fg-subtle">{sub}</p>}
@@ -51,7 +51,9 @@ export function DashboardPage() {
   const documents = documentsQuery.data ?? [];
   const conversations = conversationsQuery.data ?? [];
   const ready = documents.filter((doc) => doc.status === "ready").length;
-  const processing = documents.filter((doc) => doc.status === "pending" || doc.status === "processing").length;
+  const processing = documents.filter(
+    (doc) => doc.status === "pending" || doc.status === "processing",
+  ).length;
   const failed = documents.filter((doc) => doc.status === "failed").length;
   const storage = documents.reduce((total, doc) => total + (doc.size ?? 0), 0);
 
@@ -80,7 +82,9 @@ export function DashboardPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-[26px] font-semibold leading-tight tracking-[-0.02em] text-fg-strong">Dashboard</h1>
+          <h1 className="font-display text-[clamp(1.9rem,3.6vw,2.4rem)] font-medium leading-tight tracking-[-0.03em] text-fg-strong">
+            Dashboard
+          </h1>
           <p className="mt-1 text-sm text-fg-muted">Your document workspace at a glance.</p>
         </div>
         <div className="flex items-center gap-2">
@@ -95,9 +99,9 @@ export function DashboardPage() {
 
       <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-3 lg:grid-cols-5">
         <LedgerCell label="Documents" value={documents.length} />
-        <LedgerCell label="Ready" value={ready} tone="accent" />
-        <LedgerCell label="Preparing" value={processing} tone="accent" />
-        <LedgerCell label="Failed" value={failed} tone="danger" />
+        <LedgerCell label="Ready" value={ready} />
+        <LedgerCell label="Preparing" value={processing} />
+        <LedgerCell label="Failed" value={failed} />
         <LedgerCell
           className="col-span-2 lg:col-span-1"
           label="Storage used"
@@ -120,7 +124,7 @@ export function DashboardPage() {
           <CardContent>
             {documents.length === 0 ? (
               <EmptyState
-                className="border-0 px-0 py-6"
+                className="border-0 bg-transparent px-0 py-6"
                 icon={<FolderOpen className="h-7 w-7" />}
                 title="No documents yet"
                 description="Upload a PDF to get started."
@@ -133,7 +137,10 @@ export function DashboardPage() {
             ) : (
               <ul className="divide-y divide-line">
                 {documents.slice(0, 5).map((doc) => (
-                  <li key={doc.id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                  <li
+                    key={doc.id}
+                    className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                  >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-fg">{doc.name}</p>
                       <p className="mt-0.5 text-xs text-fg-subtle">
@@ -161,7 +168,7 @@ export function DashboardPage() {
           <CardContent>
             {conversations.length === 0 ? (
               <EmptyState
-                className="border-0 px-0 py-6"
+                className="border-0 bg-transparent px-0 py-6"
                 icon={<MessageSquare className="h-7 w-7" />}
                 title="No conversations yet"
                 description="Ask your first question about your documents."
@@ -174,7 +181,10 @@ export function DashboardPage() {
             ) : (
               <ul className="divide-y divide-line">
                 {conversations.slice(0, 5).map((conversation) => (
-                  <li key={conversation._id} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                  <li
+                    key={conversation._id}
+                    className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                  >
                     <Link
                       to={`/chat/${conversation._id}`}
                       className="min-w-0 flex-1 truncate text-sm font-medium text-fg transition-colors hover:text-accent"
@@ -191,7 +201,6 @@ export function DashboardPage() {
           </CardContent>
         </Card>
       </div>
-
     </div>
   );
 }

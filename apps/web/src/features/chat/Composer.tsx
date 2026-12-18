@@ -32,7 +32,7 @@ export function Composer({ onSend, onStop, streaming, disabled, placeholder }: P
 
   return (
     <div className="border-t border-line bg-raised p-3 sm:p-4">
-      <div className="mx-auto flex max-w-3xl items-end gap-2">
+      <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-xl border border-line bg-surface p-1.5 transition-colors duration-150 focus-within:border-accent">
         <Textarea
           aria-label="Ask a question about your documents"
           placeholder={placeholder ?? "Ask a question about your documents…"}
@@ -41,15 +41,21 @@ export function Composer({ onSend, onStop, streaming, disabled, placeholder }: P
           onKeyDown={onKeyDown}
           disabled={disabled}
           rows={2}
-          className="max-h-40 min-h-[52px] resize-y bg-raised"
+          className="max-h-40 min-h-[52px] resize-y border-0 bg-transparent px-2.5 shadow-none focus:border-0 focus-visible:outline-none"
         />
         {streaming ? (
-          <Button variant="outline" onClick={onStop} aria-label="Stop generating">
+          <Button variant="outline" onClick={onStop} aria-label="Stop generating" className="mr-0.5">
             <Square className="h-3.5 w-3.5" aria-hidden="true" /> Stop
           </Button>
         ) : (
-          <Button onClick={submit} disabled={disabled || value.trim().length === 0} aria-label="Send question">
-            <Send className="h-4 w-4" aria-hidden="true" /> Send
+          <Button
+            onClick={submit}
+            disabled={disabled || value.trim().length === 0}
+            aria-label="Send question"
+            size="icon"
+            className="mr-0.5 shrink-0"
+          >
+            <Send className="h-4 w-4" aria-hidden="true" />
           </Button>
         )}
       </div>
