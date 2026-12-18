@@ -38,3 +38,6 @@ apps/api/.test-storage/
 /backups/
 /artifacts/
 *.log
+
+# Staged Hugging Face Space publish copies
+/.hf-space/
